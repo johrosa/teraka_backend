@@ -614,9 +614,13 @@ class PostgrestProxyView(View):
                     upstream_response.headers,
                 )
         except HTTPError as exc:
-            logger.error(f"❌ PostgREST HTTP Error {exc.code}: {exc.read().decode()}")
+            error_body = exc.read()
+            logger.error(
+                f"❌ PostgREST HTTP Error {exc.code}: "
+                f"{error_body.decode('utf-8', errors='replace')}"
+            )
             return self.build_django_response(
-                exc.read(),
+                error_body,
                 exc.code,
                 exc.headers,
             )
