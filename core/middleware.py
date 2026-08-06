@@ -12,6 +12,8 @@ class AuditMiddleware(MiddlewareMixin):
     """
 
     def process_request(self, request):
+        if getattr(request, "path", "").startswith("/api/data/"):
+            return
         try:
             user = getattr(request, "user", None)
             user_id = str(user.pk) if user and getattr(user, "is_authenticated", False) else "anonymous"
@@ -23,6 +25,8 @@ class AuditMiddleware(MiddlewareMixin):
             pass
 
     def process_response(self, request, response):
+        if getattr(request, "path", "").startswith("/api/data/"):
+            return response
         try:
             with connection.cursor() as curs:
                 curs.execute("SELECT set_config('app.audit_user', '', false)")

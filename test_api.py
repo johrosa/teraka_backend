@@ -13,8 +13,8 @@ from urllib.parse import urljoin
 DJANGO_PORT = os.environ.get('DJANGO_PORT', '8050')
 POSTGREST_PORT = os.environ.get('POSTGREST_PORT', '3050')
 
-BASE_URL = f"http://localhost:{DJANGO_PORT}"
-POSTGREST_DIRECT = f"http://localhost:{POSTGREST_PORT}"
+BASE_URL = f"http://127.0.0.1:{DJANGO_PORT}"
+POSTGREST_DIRECT = f"http://127.0.0.1:{POSTGREST_PORT}"
 def test_health():
     """Test basic connectivity to Django"""
     print("\n🔍 Testing Django health...")

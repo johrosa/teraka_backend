@@ -531,8 +531,6 @@ from django.conf import settings
 from django.http import HttpResponse, JsonResponse
 from django.views import View
 from rest_framework_simplejwt.authentication import JWTStatelessUserAuthentication
-from urllib.error import HTTPError, URLError
-from urllib.request import Request, urlopen
 from  django.utils.decorators import method_decorator
 from django.views.decorators.csrf import csrf_exempt
 import requests 
@@ -540,6 +538,7 @@ import requests
 class PostgrestProxyView(View):
     http_method_names = ['get', 'post', 'put', 'patch', 'delete', 'head', 'options']
     write_methods = {'POST', 'PUT', 'PATCH', 'DELETE'}
+    session = requests.Session()
 
     @property
     def upstream(self):
@@ -549,11 +548,11 @@ class PostgrestProxyView(View):
             _upstream = getattr(settings, 'POSTGREST_UPSTREAM', None)
             if _upstream:
                 return _upstream
-            # Otherwise build from host (default 0.0.0.0 for Windows compatibility) and POSTGREST_PORT
+            # Use loopback for outbound proxy calls; 0.0.0.0 is a bind address, not an ideal client target.
             port = getattr(settings, 'POSTGREST_PORT', 3000)
-            return f"http://0.0.0.0:{port}"
+            return f"http://127.0.0.1:{port}"
         except Exception:
-            return 'http://0.0.0.0:3000'
+            return 'http://127.0.0.1:3000'
 
     def dispatch(self, request, *args, **kwargs):
         requires_write_token = request.method in self.write_methods
@@ -594,42 +593,43 @@ class PostgrestProxyView(View):
     def forward_to_postgrest(self, request, path):
         target_url = self.build_upstream_url(path, request.GET)
         body = request.body if request.method in {'POST', 'PUT', 'PATCH'} else None
-        proxy_request = Request(
-            target_url,
-            data=body,
-            headers=self.build_upstream_headers(request),
-            method=request.method,
-        )
 
         import logging
         logger = logging.getLogger(__name__)
-        logger.info(f"🔗 PostgREST Proxy: {request.method} {target_url}")
-        logger.info(f"   Upstream: {self.upstream}")
+        logger.debug(f"PostgREST Proxy: {request.method} {target_url}")
+        logger.debug(f"Upstream: {self.upstream}")
 
         try:
-            with urlopen(proxy_request, timeout=30) as upstream_response:
-                return self.build_django_response(
-                    upstream_response.read(),
-                    upstream_response.status,
-                    upstream_response.headers,
-                )
-        except HTTPError as exc:
-            error_body = exc.read()
+            upstream_response = self.session.request(
+                request.method,
+                target_url,
+                data=body,
+                headers=self.build_upstream_headers(request),
+                timeout=30,
+            )
+            return self.build_django_response(
+                upstream_response.content,
+                upstream_response.status_code,
+                upstream_response.headers,
+            )
+        except requests.HTTPError as exc:
+            response = exc.response
+            error_body = response.content if response is not None else str(exc).encode('utf-8')
             logger.error(
-                f"❌ PostgREST HTTP Error {exc.code}: "
+                f"❌ PostgREST HTTP Error {response.status_code if response is not None else 'unknown'}: "
                 f"{error_body.decode('utf-8', errors='replace')}"
             )
             return self.build_django_response(
                 error_body,
-                exc.code,
-                exc.headers,
+                response.status_code if response is not None else 502,
+                response.headers if response is not None else {},
             )
-        except URLError as exc:
-            logger.error(f"❌ PostgREST URLError: {exc.reason}")
+        except requests.RequestException as exc:
+            logger.error(f"❌ PostgREST RequestException: {exc}")
             return JsonResponse(
                 {
                     "detail": "PostgREST est inaccessible.",
-                    "error": str(exc.reason),
+                    "error": str(exc),
                     "upstream": self.upstream,
                 },
                 status=502,
@@ -688,29 +688,6 @@ class PostgrestProxyView(View):
             if header_name.lower() not in excluded_headers:
                 response[header_name] = header_value
         return response
-    def post(self, request, *args, **kwargs): 
-        endpoint = request.path.split('/api/')[-1]
-        postgrest_url = f"{self.upstream.rstrip('/')}/{endpoint}"
-        # Récupération sécurisée du token d'autorisation original 
-        headers = { 
-                   'Authorization': request.headers.get('Authorization'),
-                   'Content-Type': 'application/json', 
-                   # Force PostgREST à ignorer le dictionnaire 'fid' s'il n'existe pas en BDD 
-                   # et à utiliser la vraie clé primaire de la table pour l'upsert 
-                   'Prefer': 'resolution=merge' } 
-        try: 
-            # Extraction propre du JSON envoyé par QGIS 
-            if request.body: 
-                json_data = json.loads(request.body.decode('utf-8')) 
-            else: json_data = {} 
-        except json.JSONDecodeError: 
-            return JsonResponse({'error': 'JSON invalide reçu par le proxy'}, status=400) 
-        # Transmission propre du flux JSON à PostgREST 
-        response = requests.post(postgrest_url, json=json_data, headers=headers) 
-        try: 
-            return JsonResponse(response.json(), status=response.status_code, safe=False) 
-        except Exception: 
-            return JsonResponse({'message': response.text}, status=response.status_code)
 
 
 # ============================================================================

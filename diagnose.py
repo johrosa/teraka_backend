@@ -98,7 +98,7 @@ def check_postgresql():
         from urllib.parse import urlparse
         parsed = urlparse(db_uri)
         
-        host = parsed.hostname or 'localhost'
+        host = parsed.hostname or '127.0.0.1'
         port = parsed.port or 5432
         user = parsed.username or 'postgres'
         password = parsed.password or ''
@@ -186,7 +186,7 @@ def check_postgis():
         from urllib.parse import urlparse
         parsed = urlparse(db_uri)
         
-        host = parsed.hostname or 'localhost'
+        host = parsed.hostname or '127.0.0.1'
         port = parsed.port or 5432
         user = parsed.username or 'postgres'
         password = parsed.password or ''

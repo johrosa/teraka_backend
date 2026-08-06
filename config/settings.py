@@ -33,7 +33,7 @@ DEBUG = os.environ.get('DEBUG', 'True').lower() in ('1', 'true', 'yes')
 ALLOWED_HOSTS = [
     host.strip() for host in os.environ.get(
         'ALLOWED_HOSTS',
-        'localhost,127.0.0.1,192.168.0.173,192.168.1.50, teraka-api.herokuapp.com,teraka-api.onrender.com'
+        'localhost,127.0.0.1,192.168.0.171,192.168.1.50, teraka-api.herokuapp.com,teraka-api.onrender.com'
     ).split(',') if host.strip()
 ]
 
@@ -182,7 +182,7 @@ DB_ENGINE = os.environ.get('DB_ENGINE', 'django.contrib.gis.db.backends.postgis'
 DB_NAME = os.environ.get('DB_NAME', 'teraka')
 DB_USER = os.environ.get('DB_USER', 'postgres')
 DB_PASSWORD = os.environ.get('DB_PASSWORD', 'ad,in')
-DB_HOST = os.environ.get('DB_HOST', 'localhost')
+DB_HOST = os.environ.get('DB_HOST', '127.0.0.1')
 DB_PORT = os.environ.get('DB_PORT', '5432')
 
 # Server Port Configuration
@@ -284,6 +284,7 @@ if os.name == 'nt': # Si vous êtes sur Windows
         GEOS_LIBRARY_PATH = os.path.join(VENV_PATH, 'Library', 'bin', 'geos_c.dll')
 
 POSTGREST_UPSTREAM = os.environ.get('POSTGREST_UPSTREAM', f'http://127.0.0.1:{POSTGREST_PORT}')
+POSTGREST_MAX_ROWS = int(os.environ.get('POSTGREST_MAX_ROWS', '5000'))
 
 # ============================================================================
 # PORT CONFIGURATION SUMMARY

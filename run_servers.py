@@ -74,12 +74,12 @@ class ServerManager:
         
         try:
             import psycopg2
-            conn_string = "postgres://postgres:ad,in@localhost:5432/teraka"
+            conn_string = "postgres://postgres:ad,in@127.0.0.1:5432/teraka"
             # Parser le connection string
             try:
                 from urllib.parse import urlparse
                 parsed = urlparse(conn_string)
-                host = parsed.hostname or 'localhost'
+                host = parsed.hostname or '127.0.0.1'
                 port = parsed.port or 5432
                 user = parsed.username or 'postgres'
                 password = parsed.password or ''
@@ -146,7 +146,7 @@ class ServerManager:
                         return db_url
                     user = getattr(dj_settings, 'DB_USER', 'postgres')
                     password = getattr(dj_settings, 'DB_PASSWORD', '')
-                    host = getattr(dj_settings, 'DB_HOST', 'localhost')
+                    host = getattr(dj_settings, 'DB_HOST', '127.0.0.1')
                     port = getattr(dj_settings, 'DB_PORT', '5432')
                     name = getattr(dj_settings, 'DB_NAME', 'teraka')
                     # URL-encode user/password
@@ -155,7 +155,7 @@ class ServerManager:
                     return f"postgres://{user_enc}:{password_enc}@{host}:{port}/{name}"
                 except Exception:
                     logger.error("Django settings unavailable — falling back to hardcoded DB URI")
-                    return "postgres://postgres:@localhost:5432/teraka"
+                    return "postgres://postgres:@127.0.0.1:5432/teraka"
 
             db_uri = build_db_uri()
 
@@ -411,9 +411,9 @@ class ServerManager:
         logger.info("=" * 60)
         logger.info("")
         logger.info("📍 Accès:")
-        logger.info(f"   • Django Admin : http://localhost:{self.django_port}/admin/")
-        logger.info(f"   • Login API    : http://localhost:{self.django_port}/api/login/")
-        logger.info(f"   • PostgREST    : http://localhost:{self.postgrest_port}")
+        logger.info(f"   • Django Admin : http://127.0.0.1:{self.django_port}/admin/")
+        logger.info(f"   • Login API    : http://127.0.0.1:{self.django_port}/api/login/")
+        logger.info(f"   • PostgREST    : http://127.0.0.1:{self.postgrest_port}")
         logger.info("")
         logger.info("🛑 Pressez Ctrl+C pour arrêter les serveurs")
         logger.info("=" * 60)
@@ -442,7 +442,7 @@ class ServerManager:
         # Test 1: Django health (via a known API endpoint)
         tests_total += 1
         try:
-            req = Request(f"http://localhost:{self.django_port}/api/system-health/", method='GET')
+            req = Request(f"http://127.0.0.1:{self.django_port}/api/system-health/", method='GET')
             with urlopen(req, timeout=3) as resp:
                 if resp.status == 200:
                     logger.info(f"   ✓ Django health: OK ({resp.status})")
@@ -453,7 +453,7 @@ class ServerManager:
         # Test 2: PostgREST direct
         tests_total += 1
         try:
-            req = Request(f"http://localhost:{self.postgrest_port}/communes?limit=1", method='GET')
+            req = Request(f"http://127.0.0.1:{self.postgrest_port}/communes?limit=1", method='GET')
             with urlopen(req, timeout=3) as resp:
                 data = json_lib.loads(resp.read().decode())
                 if resp.status == 200 and isinstance(data, list):
@@ -465,7 +465,7 @@ class ServerManager:
         # Test 3: PostgREST info endpoint
         tests_total += 1
         try:
-            req = Request(f"http://localhost:{self.django_port}/api/postgrest-info/", method='GET')
+            req = Request(f"http://127.0.0.1:{self.django_port}/api/postgrest-info/", method='GET')
             with urlopen(req, timeout=3) as resp:
                 data = json_lib.loads(resp.read().decode())
                 if resp.status == 200 and 'postgrest_upstream' in data:
@@ -477,7 +477,7 @@ class ServerManager:
         # Test 4: PostgREST proxy (test that proxy works for a table)
         tests_total += 1
         try:
-            req = Request(f"http://localhost:{self.django_port}/api/data/communes?limit=1", method='GET')
+            req = Request(f"http://127.0.0.1:{self.django_port}/api/data/communes?limit=1", method='GET')
             with urlopen(req, timeout=3) as resp:
                 if resp.status == 200:
                     data = json_lib.loads(resp.read().decode())
