@@ -36,7 +36,7 @@ if defined CONDA_ACTIVATE (
 
 :LAUNCH
 REM 4. Lancer le script Python
-python run_servers.py %*
+conda deactivate & conda activate teraka & python run_servers.py %*
 
 popd
 pause

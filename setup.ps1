@@ -27,8 +27,8 @@ $pluginConfigPath = "config\plugin_config.json"
 if (-not (Test-Path $pluginConfigPath)) {
     $pluginConfigTemplate = @{
         "api" = @{
-            "django_url" = "http://127.0.0.1:8000"
-            "postgrest_url" = "http://127.0.0.1:3000"
+            "django_url" = "http://127.0.0.1:8050"
+            "postgrest_url" = "http://127.0.0.1:3050"
             "timeout_seconds" = 30
         }
         "features" = @{
