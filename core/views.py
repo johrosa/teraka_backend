@@ -607,6 +607,15 @@ class PostgrestProxyView(View):
                 headers=self.build_upstream_headers(request),
                 timeout=30,
             )
+            if upstream_response.status_code >= 400:
+                error_text = upstream_response.content.decode('utf-8', errors='replace')
+                logger.warning(
+                    "PostgREST upstream %s %s returned %s: %s",
+                    request.method,
+                    target_url,
+                    upstream_response.status_code,
+                    error_text[:2000],
+                )
             return self.build_django_response(
                 upstream_response.content,
                 upstream_response.status_code,
