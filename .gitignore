@@ -9,3 +9,6 @@ qgis_help.txt
 *.qgz
 *.qgs
 *.qgz.*
+
+# local database backups
+/backups/
