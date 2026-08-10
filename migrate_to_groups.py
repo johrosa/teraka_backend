@@ -8,8 +8,11 @@ import django
 os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'config.settings')
 django.setup()
 
-from django.contrib.auth.models import User, Group
+from django.contrib.auth import get_user_model
+from django.contrib.auth.models import Group
 from core.models_rbac import UserRole
+
+User = get_user_model()
 
 def migrate_to_groups():
     """Migrer les rôles vers des groupes Django"""
@@ -18,7 +21,7 @@ def migrate_to_groups():
 
     # Créer les groupes pour chaque rôle
     rbac_groups = {}
-    for role_code, role_desc in UserRole.POSTGRES_ROLES:
+    for role_code, role_desc, _level in UserRole.POSTGRES_ROLES:
         group, created = Group.objects.get_or_create(name=role_code)
         rbac_groups[role_code] = group
         if created:
@@ -33,7 +36,7 @@ def migrate_to_groups():
 
     for user_role in user_roles:
         user = user_role.user
-        role = user_role.role
+        role = user_role.role.code
 
         # Vider les groupes existants
         user.groups.clear()

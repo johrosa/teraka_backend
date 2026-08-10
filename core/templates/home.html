@@ -629,6 +629,7 @@
                 <li><a href="#impact">Impact</a></li>
                 <li><a href="#features">Plateforme</a></li>
                 {% if is_authenticated %}
+                    <li><a href="{% url 'profile' %}">Mon profil</a></li>
                     {% if is_admin %}
                         <li><a href="/admin/" class="btn btn-primary">Panel Admin</a></li>
                     {% else %}
@@ -657,7 +658,7 @@
             <div class="hero-buttons">
                 {% if is_authenticated %}
                     <a href="/admin/" class="btn btn-secondary">Accéder à la Plateforme</a>
-                    <a href="/api/statistics/" class="btn btn-outline">API Statistiques</a>
+                    <a href="{% url 'profile' %}" class="btn btn-outline">Mon profil</a>
                 {% else %}
                     <a href="/admin/login/" class="btn btn-secondary">Se Connecter</a>
                     <a href="#mission" class="btn btn-outline">En savoir plus</a>

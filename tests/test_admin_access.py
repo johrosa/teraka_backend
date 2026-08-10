@@ -14,9 +14,11 @@ ensure_project_root()
 os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'config.settings')
 django.setup()
 
-from django.contrib.auth.models import User
+from django.contrib.auth import get_user_model
 from django.test import Client
 from core.models_rbac import UserRole
+
+User = get_user_model()
 
 print("🧪 TEST COMPLET DE L'ADMIN DJANGO")
 print("=" * 70)
@@ -40,7 +42,7 @@ print("-" * 70)
 client = Client()
 
 # Vérifier qu'on peut accéder à la page de login
-response = client.get('/admin/login/')
+response = client.get('/admin/login/', HTTP_HOST='localhost')
 if response.status_code == 200:
     print("✅ Page de login admin accessible")
 else:

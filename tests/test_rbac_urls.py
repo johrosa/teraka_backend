@@ -46,7 +46,7 @@ client = Client()
 for url_name, url_path in urls_to_test:
     try:
         # Tester sans authentification (devrait rediriger vers login)
-        response = client.get(url_path)
+        response = client.get(url_path, HTTP_HOST='localhost')
         if response.status_code == 302:
             print(f"✅ {url_path}: Redirection vers login (attendu)")
             print(f"   Status: {response.status_code}")

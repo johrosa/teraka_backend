@@ -431,6 +431,7 @@ class ServerManager:
         from urllib.request import Request, urlopen
         from urllib.error import URLError, HTTPError
         import json as json_lib
+        import os
         
         logger.info("")
         logger.info("🧪 Tests de santé des API (peut prendre quelques secondes)...")
@@ -438,11 +439,29 @@ class ServerManager:
         
         tests_passed = 0
         tests_total = 0
+
+        def get_api_access_token():
+            login = os.environ.get('TERAKA_API_LOGIN', 'admin@teraka.org')
+            password = os.environ.get('TERAKA_API_PASSWORD', '1234')
+            payload = json_lib.dumps({
+                'email': login,
+                'username': login,
+                'password': password,
+            }).encode('utf-8')
+            req = Request(
+                f"http://127.0.0.1:{self.django_port}/api/login/",
+                data=payload,
+                headers={'Content-Type': 'application/json'},
+                method='POST',
+            )
+            with urlopen(req, timeout=3) as resp:
+                data = json_lib.loads(resp.read().decode())
+                return data.get('access')
         
-        # Test 1: Django health (via a known API endpoint)
+        # Test 1: Django health (public root page, API endpoints require auth)
         tests_total += 1
         try:
-            req = Request(f"http://127.0.0.1:{self.django_port}/api/system-health/", method='GET')
+            req = Request(f"http://127.0.0.1:{self.django_port}/", method='GET')
             with urlopen(req, timeout=3) as resp:
                 if resp.status == 200:
                     logger.info(f"   ✓ Django health: OK ({resp.status})")
@@ -477,14 +496,20 @@ class ServerManager:
         # Test 4: PostgREST proxy (test that proxy works for a table)
         tests_total += 1
         try:
-            req = Request(f"http://127.0.0.1:{self.django_port}/api/data/communes?limit=1", method='GET')
+            token = get_api_access_token()
+            req = Request(
+                f"http://127.0.0.1:{self.django_port}/api/data/communes?limit=1",
+                headers={'Authorization': f'Bearer {token}'} if token else {},
+                method='GET',
+            )
             with urlopen(req, timeout=3) as resp:
                 if resp.status == 200:
                     data = json_lib.loads(resp.read().decode())
-                    logger.info(f"   ✓ PostgREST proxy info: {data.get('postgrest_upstream')}")
+                    record_count = len(data) if isinstance(data, list) else 1
+                    logger.info(f"   ✓ PostgREST proxy: OK ({record_count} record(s))")
                     tests_passed += 1
                 else:
-                    logger.debug(f"   ⚠️  PostgREST proxy info: HTTP {resp.status}")
+                    logger.debug(f"   ⚠️  PostgREST proxy: HTTP {resp.status}")
         except Exception as e:
             logger.warning(f"   ❌ PostgREST proxy: FAILED ({type(e).__name__})")
         

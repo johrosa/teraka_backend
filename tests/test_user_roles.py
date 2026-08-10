@@ -12,6 +12,7 @@ import os
 import django
 import json
 import requests
+from uuid import uuid4
 
 from _project_path import ensure_project_root
 
@@ -21,9 +22,11 @@ ensure_project_root()
 os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'config.settings')
 django.setup()
 
-from django.contrib.auth.models import User
+from django.contrib.auth import get_user_model
 from django.test import Client
 from core.models_rbac import UserRole
+
+User = get_user_model()
 
 # Configuration
 BASE_URL = 'http://localhost:8000'
@@ -46,7 +49,7 @@ def test_jwt_token_generation():
     
     # Client HTTP Django
     client = Client()
-    login_url = f'{BASE_URL}/api/token/'
+    login_url = '/api/login/'
     
     # Récupérer tous les utilisateurs avec rôles
     user_roles = UserRole.objects.select_related('user').all()
@@ -55,7 +58,7 @@ def test_jwt_token_generation():
     
     for user_role in user_roles:
         user = user_role.user
-        username = user.username
+        username = user.email
         expected_role = user_role.role.code if user_role.role else None
         
         print(f"Testing user: {Colors.YELLOW}{username}{Colors.END}")
@@ -200,10 +203,14 @@ def test_default_role_assignment():
     
     # Créer un nouvel utilisateur
     test_user, created = User.objects.get_or_create(
-        username='test_no_role',
+        email='test_no_role@teraka.local',
         defaults={
-            'email': 'test@teraka.local',
+            'uuid_user': uuid4(),
+            'nom': 'test_no_role',
+            'genre': 'NA',
+            'role': 'OP_SAISIE',
             'is_staff': False,
+            'is_active': True,
         }
     )
     

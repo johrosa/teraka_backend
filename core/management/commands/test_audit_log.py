@@ -6,6 +6,13 @@ import time
 class Command(BaseCommand):
     help = 'Run quick test of audit_log: create test table, fire DML, show audit rows and verify hash chain.'
 
+    def add_arguments(self, parser):
+        parser.add_argument(
+            '--tamper',
+            action='store_true',
+            help='Intentionally corrupt the first test audit row to verify tamper detection.',
+        )
+
     def handle(self, *args, **options):
         with connection.cursor() as cur:
             self.stdout.write('Creating test table...')
@@ -40,19 +47,29 @@ class Command(BaseCommand):
                 self.stdout.write(f'id={r[0]} time={r[1]} op={r[2]} by={r[3]} txid={r[4]} prev_hash={r[5]} row_hash={r[6]} data={r[7]}')
 
             self.stdout.write('\nVerifying hash chain (recomputing):')
-            # Recompute using same logic as trigger but based on stored values (uses event_time text)
             cur.execute("""
+                WITH ordered AS (
+                    SELECT id, schema_name, table_name, operation, row_data, changed_by, txid,
+                           prev_hash, row_hash, hash_version, hash_time,
+                           lag(row_hash) OVER (PARTITION BY schema_name, table_name ORDER BY id) AS expected_prev
+                    FROM public.audit_log
+                    WHERE table_name='test_audit_table'
+                )
                 SELECT id, prev_hash, row_hash,
-                   encode(digest(coalesce(prev_hash,'') || (jsonb_build_object('op', operation, 'schema', schema_name, 'table', table_name, 'data', row_data, 'txid', txid, 'actor', changed_by)::text) || event_time::text, 'sha256'), 'hex') AS recomputed
-                FROM public.audit_log
-                WHERE table_name='test_audit_table'
+                       coalesce(prev_hash, '') = coalesce(expected_prev, '') AS link_valid,
+                       CASE
+                           WHEN hash_version = 2 AND hash_time IS NOT NULL THEN
+                               row_hash = encode(digest(coalesce(prev_hash,'') || (jsonb_build_object('op', operation, 'schema', schema_name, 'table', table_name, 'data', row_data, 'txid', txid, 'actor', changed_by)::text) || hash_time, 'sha256'), 'hex')
+                           ELSE NULL
+                       END AS hash_valid
+                FROM ordered
                 ORDER BY id
             """)
             ver = cur.fetchall()
             ok = True
             for v in ver:
-                self.stdout.write(f'id={v[0]} prev={v[1]} stored_hash={v[2]} recomputed={v[3]} match={v[2]==v[3]}')
-                if v[2] != v[3]:
+                self.stdout.write(f'id={v[0]} prev={v[1]} stored_hash={v[2]} link_valid={v[3]} hash_valid={v[4]}')
+                if not v[3] or v[4] is False:
                     ok = False
 
             if ok:
@@ -60,15 +77,20 @@ class Command(BaseCommand):
             else:
                 self.stdout.write('\nHash chain MISMATCH detected')
 
+            if not options['tamper']:
+                self.stdout.write('\nTamper simulation skipped. Use --tamper to intentionally corrupt the test chain.')
+                return
+
             self.stdout.write('\nSimulating tamper: corrupt first audit row\n')
             cur.execute("SELECT id FROM public.audit_log WHERE table_name='test_audit_table' ORDER BY id LIMIT 1")
             first = cur.fetchone()
-            if first:
-                cur.execute("UPDATE public.audit_log SET row_hash = 'deadbeef' WHERE id=%s", [first[0]])
-                cur.execute("SELECT id, row_hash, encode(digest(coalesce(prev_hash,'') || (jsonb_build_object('op', operation, 'schema', schema_name, 'table', table_name, 'data', row_data, 'txid', txid, 'actor', changed_by)::text) || event_time::text, 'sha256'), 'hex') AS recomputed FROM public.audit_log WHERE table_name='test_audit_table' ORDER BY id")
-                tam = cur.fetchall()
-                for t in tam:
-                    self.stdout.write(f'id={t[0]} stored_hash={t[1]} recomputed={t[2]} match={t[1]==t[2]}')
-                self.stdout.write('\nTamper simulation complete — chain should show mismatch')
-            else:
+            if not first:
                 self.stdout.write('No audit rows to tamper with')
+                return
+
+            cur.execute("UPDATE public.audit_log SET row_hash = 'deadbeef' WHERE id=%s", [first[0]])
+            cur.execute("SELECT id, row_hash FROM public.audit_log WHERE table_name='test_audit_table' ORDER BY id")
+            tam = cur.fetchall()
+            for t in tam:
+                self.stdout.write(f'id={t[0]} stored_hash={t[1]}')
+            self.stdout.write('\nTamper simulation complete — chain should show mismatch')

@@ -12,9 +12,13 @@ from urllib.parse import urljoin
 
 DJANGO_PORT = os.environ.get('DJANGO_PORT', '8050')
 POSTGREST_PORT = os.environ.get('POSTGREST_PORT', '3050')
+API_LOGIN = os.environ.get('TERAKA_API_LOGIN', 'admin@teraka.org')
+API_PASSWORD = os.environ.get('TERAKA_API_PASSWORD', '1234')
 
 BASE_URL = f"http://127.0.0.1:{DJANGO_PORT}"
 POSTGREST_DIRECT = f"http://127.0.0.1:{POSTGREST_PORT}"
+
+
 def test_health():
     """Test basic connectivity to Django"""
     print("\n🔍 Testing Django health...")
@@ -31,8 +35,9 @@ def test_login():
     print("\n🔐 Testing login endpoint...")
     try:
         payload = {
-            "username": "postgres",
-            "password": "ad,in"
+            "email": API_LOGIN,
+            "username": API_LOGIN,
+            "password": API_PASSWORD,
         }
         r = requests.post(f"{BASE_URL}/api/login/", json=payload, timeout=5)
         print(f"   Status: {r.status_code}")
@@ -69,9 +74,11 @@ def test_postgrest_proxy(access_token):
     """Test PostgREST via Django proxy"""
     print("\n🔗 Testing PostgREST via Django proxy (/api/data/)...")
     try:
-        headers = {}
-        if access_token:
-            headers['Authorization'] = f'Bearer {access_token}'
+        if not access_token:
+            print("   ❌ Proxy test requires an authenticated API token")
+            return False
+
+        headers = {'Authorization': f'Bearer {access_token}'}
         
         r = requests.get(f"{BASE_URL}/api/data/communes?limit=1", headers=headers, timeout=5)
         print(f"   Status: {r.status_code}")

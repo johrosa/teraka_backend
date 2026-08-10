@@ -1,6 +1,8 @@
 """
 Dashboard personnalisé pour l'admin Teraka
 """
+import json
+
 from django.contrib import admin
 from django.db import connection
 from django.db.models import Count, F
@@ -64,6 +66,67 @@ class TerakaAdminSite(admin.AdminSite):
             cursor.execute("SELECT COUNT(*) FROM arbre_suivi")
             arbres_count = cursor.fetchone()[0]
 
+            map_data = {
+                'communes': [],
+                'pg_points': [],
+                'bosquet_points': [],
+            }
+
+            try:
+                cursor.execute("""
+                    SELECT c_com, commune, region,
+                           ST_AsGeoJSON(
+                               ST_Transform(ST_SimplifyPreserveTopology(geom, 250), 4326),
+                               5
+                           )
+                    FROM communes
+                    WHERE geom IS NOT NULL
+                    ORDER BY commune
+                """)
+                for c_com, commune, region, geometry in cursor.fetchall():
+                    map_data['communes'].append({
+                        'code': c_com,
+                        'name': commune,
+                        'region': region,
+                        'geometry': json.loads(geometry),
+                    })
+            except Exception as exc:
+                map_data['communes_error'] = str(exc)
+
+            try:
+                cursor.execute("""
+                    SELECT uuid_pg_gps::text,
+                           ST_AsGeoJSON(ST_Transform(geom, 4326), 6)
+                    FROM pg_gps
+                    WHERE geom IS NOT NULL
+                    LIMIT 500
+                """)
+                for uuid_pg_gps, geometry in cursor.fetchall():
+                    map_data['pg_points'].append({
+                        'id': uuid_pg_gps,
+                        'geometry': json.loads(geometry),
+                    })
+            except Exception as exc:
+                map_data['pg_points_error'] = str(exc)
+
+            try:
+                cursor.execute("""
+                    SELECT uuid_bosquet_gps::text,
+                           area_ha,
+                           ST_AsGeoJSON(ST_Transform(ST_PointOnSurface(geom), 4326), 6)
+                    FROM bosquet_gps
+                    WHERE geom IS NOT NULL
+                    LIMIT 500
+                """)
+                for uuid_bosquet_gps, area_ha, geometry in cursor.fetchall():
+                    map_data['bosquet_points'].append({
+                        'id': uuid_bosquet_gps,
+                        'area_ha': area_ha,
+                        'geometry': json.loads(geometry),
+                    })
+            except Exception as exc:
+                map_data['bosquet_points_error'] = str(exc)
+
         context = {
             'title': 'Tableau de bord Teraka',
             'total_users': total_users,
@@ -75,6 +138,10 @@ class TerakaAdminSite(admin.AdminSite):
             'bosquets_count': bosquets_count,
             'membres_count': membres_count,
             'arbres_count': arbres_count,
+            'map_data': map_data,
+            'map_communes_count': len(map_data['communes']),
+            'map_pg_count': len(map_data['pg_points']),
+            'map_bosquet_count': len(map_data['bosquet_points']),
         }
 
         return render(request, 'admin/teraka_dashboard.html', context)

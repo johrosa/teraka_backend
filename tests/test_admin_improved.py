@@ -13,8 +13,10 @@ ensure_project_root()
 os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'config.settings')
 django.setup()
 
-from django.contrib.auth.models import User
+from django.contrib.auth import get_user_model
 from core.models_rbac import UserRole
+
+User = get_user_model()
 
 def test_admin_interface():
     """Tester les améliorations de l'interface admin"""

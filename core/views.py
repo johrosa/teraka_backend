@@ -41,38 +41,68 @@ def audit_log_view(request):
         page_num = request.GET.get('page', 1)
         
         # Build SQL query
-        sql = "SELECT * FROM public.audit_log_view WHERE 1=1"
+        where_sql = "WHERE 1=1"
         params = []
         
         if table_name_filter:
-            sql += " AND table_name = %s"
+            where_sql += " AND table_name = %s"
             params.append(table_name_filter)
         
         if operation_filter:
-            sql += " AND operation = %s"
+            where_sql += " AND operation = %s"
             params.append(operation_filter)
         
         if changed_by_filter:
-            sql += " AND (changed_by_email ILIKE %s OR changed_by = %s)"
+            where_sql += " AND (changed_by_email ILIKE %s OR changed_by = %s)"
             params.extend([f"%{changed_by_filter}%", changed_by_filter])
         
         if search_query:
-            sql += " AND (table_name ILIKE %s OR changed_by_email ILIKE %s)"
+            where_sql += " AND (table_name ILIKE %s OR changed_by_email ILIKE %s)"
             params.extend([f"%{search_query}%", f"%{search_query}%"])
         
         if date_from:
-            sql += " AND event_time::date >= %s"
+            where_sql += " AND event_time::date >= %s"
             params.append(date_from)
         
         if date_to:
-            sql += " AND event_time::date <= %s"
+            where_sql += " AND event_time::date <= %s"
             params.append(date_to)
-        
-        sql += " ORDER BY id DESC"
-        
-        # Execute query
+
+        page_size = 50
+        page_number = int(page_num) if str(page_num).isdigit() else 1
+        offset = max(page_number - 1, 0) * page_size
+
+        count_sql = f"SELECT COUNT(*) FROM public.audit_log_view {where_sql}"
+        data_sql = f"""
+            SELECT
+                id,
+                event_time,
+                schema_name,
+                table_name,
+                operation,
+                changed_by,
+                changed_by_email,
+                txid,
+                prev_hash,
+                row_hash,
+                hash_version,
+                hash_time,
+                CASE
+                    WHEN length(row_data::text) > 4000
+                    THEN left(row_data::text, 4000) || ' ... [tronque]'
+                    ELSE row_data::text
+                END AS row_data
+            FROM public.audit_log_view
+            {where_sql}
+            ORDER BY id DESC
+            LIMIT %s OFFSET %s
+        """
+
+        # Execute paginated query
         with connection.cursor() as cursor:
-            cursor.execute(sql, params)
+            cursor.execute(count_sql, params)
+            total_count = cursor.fetchone()[0]
+            cursor.execute(data_sql, params + [page_size, offset])
             columns = [desc[0] for desc in cursor.description]
             rows = cursor.fetchall()
         
@@ -88,7 +118,7 @@ def audit_log_view(request):
                 entry['event_hour_formatted'] = entry['event_time'].strftime('%H:%M:%S')
         
         # Pagination
-        paginator = Paginator(audit_entries, 50)
+        paginator = Paginator(range(total_count), page_size)
         page_obj = paginator.get_page(page_num)
         
         # Get unique tables for filter dropdown
@@ -110,7 +140,7 @@ def audit_log_view(request):
         
         context = {
             'page_obj': page_obj,
-            'audit_entries': page_obj.object_list,
+            'audit_entries': audit_entries,
             'tables': tables,
             'users': users,
             'filters': {
@@ -121,7 +151,7 @@ def audit_log_view(request):
                 'date_to': date_to,
                 'search': search_query,
             },
-            'total_count': len(audit_entries),
+            'total_count': total_count,
             'has_filters': bool(table_name_filter or operation_filter or changed_by_filter or date_from or date_to or search_query),
         }
         
@@ -147,49 +177,107 @@ def audit_hash_verify_view(request):
     try:
         table_filter = request.GET.get('table', '').strip()
         
+        where_sql = "WHERE table_name = %s" if table_filter else ""
+        params = [table_filter] if table_filter else []
+
         with connection.cursor() as cursor:
-            # Get all audit entries for the table
-            if table_filter:
-                cursor.execute("""
-                    SELECT id, prev_hash, row_hash, event_time, operation, 
-                           encode(digest(coalesce(prev_hash,'') || (jsonb_build_object('op', operation, 
-                           'schema', schema_name, 'table', table_name, 'data', row_data, 
-                           'txid', txid, 'actor', changed_by)::text) || event_time::text, 'sha256'), 'hex') AS recomputed
+            cursor.execute(f"""
+                WITH ordered AS (
+                    SELECT
+                        id,
+                        schema_name,
+                        table_name,
+                        operation,
+                        row_data,
+                        changed_by,
+                        txid,
+                        prev_hash,
+                        row_hash,
+                        event_time,
+                        hash_version,
+                        hash_time,
+                        lag(row_hash) OVER (PARTITION BY schema_name, table_name ORDER BY id) AS expected_prev
                     FROM public.audit_log
-                    WHERE table_name = %s
-                    ORDER BY id
-                """, [table_filter])
-            else:
-                cursor.execute("""
-                    SELECT id, prev_hash, row_hash, event_time, operation,
-                           encode(digest(coalesce(prev_hash,'') || (jsonb_build_object('op', operation, 
-                           'schema', schema_name, 'table', table_name, 'data', row_data, 
-                           'txid', txid, 'actor', changed_by)::text) || event_time::text, 'sha256'), 'hex') AS recomputed
-                    FROM public.audit_log
-                    ORDER BY id
-                """)
-            
+                    {where_sql}
+                ),
+                verified AS (
+                    SELECT
+                        id,
+                        table_name,
+                        operation,
+                        event_time,
+                        coalesce(prev_hash, '') = coalesce(expected_prev, '') AS link_valid,
+                        CASE
+                            WHEN hash_version = 2 AND hash_time IS NOT NULL THEN
+                                row_hash = encode(digest(
+                                    coalesce(prev_hash,'') ||
+                                    (jsonb_build_object(
+                                        'op', operation,
+                                        'schema', schema_name,
+                                        'table', table_name,
+                                        'data', row_data,
+                                        'txid', txid,
+                                        'actor', changed_by
+                                    )::text) ||
+                                    hash_time,
+                                    'sha256'
+                                ), 'hex')
+                            ELSE NULL
+                        END AS hash_valid
+                    FROM ordered
+                )
+                SELECT id, table_name, operation, event_time, link_valid, hash_valid
+                FROM verified
+                ORDER BY id
+            """, params)
             rows = cursor.fetchall()
-        
-        # Check integrity
+
         verification = []
-        all_valid = True
-        for row_id, prev_hash, stored_hash, event_time, operation, recomputed_hash in rows:
-            is_valid = stored_hash == recomputed_hash
-            verification.append({
-                'id': row_id,
-                'valid': is_valid,
-                'operation': operation,
-                'event_time': event_time.isoformat(),
-            })
-            if not is_valid:
-                all_valid = False
+        invalid_samples = []
+        link_invalid_count = 0
+        hash_invalid_count = 0
+        hash_unverifiable_count = 0
+
+        for row_id, table_name, operation, event_time, link_valid, hash_valid in rows:
+            if not link_valid:
+                link_invalid_count += 1
+            if hash_valid is False:
+                hash_invalid_count += 1
+            if hash_valid is None:
+                hash_unverifiable_count += 1
+
+            if (not link_valid or hash_valid is False) and len(invalid_samples) < 50:
+                invalid_samples.append({
+                    'id': row_id,
+                    'table': table_name,
+                    'operation': operation,
+                    'event_time': event_time.isoformat(),
+                    'link_valid': bool(link_valid),
+                    'hash_valid': hash_valid,
+                })
+
+            if len(verification) < 200:
+                verification.append({
+                    'id': row_id,
+                    'table': table_name,
+                    'valid': bool(link_valid) and hash_valid is not False,
+                    'link_valid': bool(link_valid),
+                    'hash_valid': hash_valid,
+                    'operation': operation,
+                    'event_time': event_time.isoformat(),
+                })
+
+        all_valid = link_invalid_count == 0 and hash_invalid_count == 0
         
         return JsonResponse({
             'status': 'success',
             'chain_intact': all_valid,
-            'entries_checked': len(verification),
-            'invalid_count': sum(1 for v in verification if not v['valid']),
+            'entries_checked': len(rows),
+            'invalid_count': link_invalid_count + hash_invalid_count,
+            'link_invalid_count': link_invalid_count,
+            'hash_invalid_count': hash_invalid_count,
+            'hash_unverifiable_count': hash_unverifiable_count,
+            'invalid_samples': invalid_samples,
             'verification': verification,
         })
     
@@ -277,7 +365,11 @@ def profile_view(request):
     postgres_role_code = getattr(postgres_role_obj, 'code', '') or user_role
     postgres_role_description = getattr(postgres_role_obj, 'description', '')
     commune = getattr(user, 'c_com', None)
-    commune_name = getattr(commune, 'nom_commun', '') or getattr(user, 'c_com_id', '')
+    commune_name = (
+        getattr(commune, 'commune', '') or
+        getattr(commune, 'nom_commun', '') or
+        getattr(user, 'c_com_id', '')
+    )
     full_name = ' '.join(
         part for part in [
             getattr(user, 'prenom', '') or '',
@@ -325,11 +417,11 @@ def profile_view(request):
                 date_verification__isnull=False,
             ).count()
 
-            if hasattr(BosquetBaseline, 'uuid_operateur'):
+            if any(field.name == 'uuid_operateur' for field in BosquetBaseline._meta.fields):
                 dashboard['my_bosquets_count'] = BosquetBaseline.objects.filter(
                     uuid_operateur=user_uuid
                 ).count()
-            if hasattr(Membre, 'uuid_operateur'):
+            if any(field.name == 'uuid_operateur' for field in Membre._meta.fields):
                 dashboard['my_membres_count'] = Membre.objects.filter(
                     uuid_operateur=user_uuid
                 ).count()
@@ -375,29 +467,41 @@ def profile_view(request):
         },
     ]
 
-    todo_list = [
+    user_metrics = [
         {
-            'label': 'Verifier les informations de contact',
-            'status': 'done' if getattr(user, 'email', '') and getattr(user, 'num_tel', '') else 'todo',
+            'label': 'PG suivis',
+            'value': dashboard['my_pg_count'],
         },
         {
-            'label': 'Completer le rattachement commune',
-            'status': 'done' if commune_name else 'todo',
+            'label': 'PG a verifier',
+            'value': dashboard['my_pending_pg_count'],
         },
         {
-            'label': 'Traiter les PG en attente de verification',
-            'status': 'done' if dashboard['my_pending_pg_count'] == 0 else 'todo',
+            'label': 'Validations realisees',
+            'value': dashboard['my_validations_count'],
+        },
+        {
+            'label': 'Bosquets collectes',
+            'value': dashboard['my_bosquets_count'],
         },
     ]
 
+    quick_actions = [
+        {'label': 'Accueil plateforme', 'url': '/', 'style': 'primary'},
+        {'label': 'Deconnexion', 'url': '/logout/', 'style': 'neutral'},
+    ]
+
     if getattr(user, 'is_staff', False) or getattr(user, 'is_superuser', False):
-        todo_list.append({
-            'label': 'Controler les roles et permissions RBAC',
-            'status': 'done' if postgres_role_code else 'todo',
-        })
+        quick_actions.extend([
+            {'label': 'Changer le mot de passe', 'url': '/admin/password_change/', 'style': 'neutral'},
+            {'label': 'Administration', 'url': '/admin/', 'style': 'primary'},
+            {'label': 'Dashboard Teraka', 'url': '/admin/dashboard/', 'style': 'blue'},
+            {'label': 'RBAC', 'url': '/admin/rbac/', 'style': 'blue'},
+            {'label': 'Audit log', 'url': '/admin/audit/', 'style': 'blue'},
+        ])
 
     context = {
-        'title': 'Dashboard profil',
+        'title': 'Profil utilisateur',
         'user_email': getattr(user, 'email', ''),
         'user_name': getattr(user, 'nom', '') or getattr(user, 'username', ''),
         'user_first_name': getattr(user, 'prenom', ''),
@@ -414,7 +518,8 @@ def profile_view(request):
         'dashboard': dashboard,
         'account_fields': account_fields,
         'status_cards': status_cards,
-        'todo_list': todo_list,
+        'user_metrics': user_metrics,
+        'quick_actions': quick_actions,
     }
     return render(request, 'profile.html', context)
 
@@ -737,6 +842,17 @@ from datetime import timedelta
 import json
 
 
+def model_has_field(model, field_name):
+    return any(field.name == field_name for field in model._meta.get_fields())
+
+
+def count_since(model, field_names, since):
+    for field_name in field_names:
+        if model_has_field(model, field_name):
+            return model.objects.filter(**{f'{field_name}__gte': since}).count()
+    return 0
+
+
 @api_view(['GET'])
 @permission_classes([IsAdminUser])
 def platform_statistics_view(request):
@@ -768,15 +884,9 @@ def platform_statistics_view(request):
                 'pg_suivi': PgSuivi.objects.count(),
             },
             'recent_activity': {
-                'bosquets_last_30d': BosquetSuivi.objects.filter(
-                    created_at__gte=last_30_days
-                ).count(),
-                'arbres_last_30d': ArbreSuivi.objects.filter(
-                    created_at__gte=last_30_days
-                ).count(),
-                'membres_last_30d': MembreSuivi.objects.filter(
-                    created_at__gte=last_30_days
-                ).count(),
+                'bosquets_last_30d': count_since(BosquetSuivi, ['created_at', 'updated_at', 'date_suivi'], last_30_days),
+                'arbres_last_30d': count_since(ArbreSuivi, ['created_at', 'updated_at', 'date_suivi'], last_30_days),
+                'membres_last_30d': count_since(MembreSuivi, ['created_at', 'updated_at', 'date_suivi'], last_30_days),
             }
         }
         
@@ -835,7 +945,7 @@ def data_validation_view(request):
     try:
         from core.models import (
             BosquetBaseline, BosquetSuivi, ArbreBaseline, ArbreSuivi,
-            Membre, MembreSuivi
+            Membre, MembreSuivi, ArbreGps
         )
         
         validation_errors = {
@@ -846,9 +956,15 @@ def data_validation_view(request):
         }
         
         # Vérifier les bosquets sans arbres
-        bosquets_sans_arbres = BosquetBaseline.objects.annotate(
-            arbre_count=Count('arbrebaseline')
-        ).filter(arbre_count=0).count()
+        bosquets_sans_arbres = 0
+        if model_has_field(BosquetBaseline, 'uuid_bosquet_gps') and model_has_field(ArbreGps, 'uuid_bosquet_gps'):
+            bosquet_gps_with_arbre = ArbreGps.objects.values_list(
+                'uuid_bosquet_gps_id',
+                flat=True,
+            ).distinct()
+            bosquets_sans_arbres = BosquetBaseline.objects.exclude(
+                uuid_bosquet_gps_id__in=bosquet_gps_with_arbre,
+            ).count()
         
         if bosquets_sans_arbres > 0:
             validation_errors['warnings'].append({
@@ -858,9 +974,11 @@ def data_validation_view(request):
             })
         
         # Vérifier les arbres sans bosquet
-        arbres_orphelins = ArbreBaseline.objects.filter(
-            uuid_bosquet_baseline__isnull=True
-        ).count()
+        arbres_orphelins = (
+            ArbreBaseline.objects.filter(uuid_arbre_gps__isnull=True).count()
+            if model_has_field(ArbreBaseline, 'uuid_arbre_gps')
+            else 0
+        )
         
         if arbres_orphelins > 0:
             validation_errors['errors'].append({
@@ -1014,7 +1132,7 @@ def members_by_region_view(request):
     try:
         from core.models import Membre, Communes
         
-        communes = Communes.objects.all().values('c_com', 'nom_commun')
+        communes = Communes.objects.all().values('c_com', 'commune')
         
         regions_data = []
         for commune in communes:
@@ -1024,7 +1142,7 @@ def members_by_region_view(request):
             
             regions_data.append({
                 'commune_code': commune['c_com'],
-                'commune_name': commune['nom_commun'],
+                'commune_name': commune['commune'],
                 'members_count': members_count
             })
         
@@ -1085,12 +1203,8 @@ def data_quality_report_view(request):
         last_7_days = now - timedelta(days=7)
         
         report['data_freshness'] = {
-            'bosquet_suivi_last_7d': BosquetSuivi.objects.filter(
-                updated_at__gte=last_7_days
-            ).count(),
-            'arbre_suivi_last_7d': ArbreSuivi.objects.filter(
-                updated_at__gte=last_7_days
-            ).count(),
+            'bosquet_suivi_last_7d': count_since(BosquetSuivi, ['updated_at', 'created_at', 'date_suivi'], last_7_days),
+            'arbre_suivi_last_7d': count_since(ArbreSuivi, ['updated_at', 'created_at', 'date_suivi'], last_7_days),
         }
         
         # Score de qualité (0-100)

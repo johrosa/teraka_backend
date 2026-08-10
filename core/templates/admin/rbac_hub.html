@@ -81,6 +81,20 @@
             </a>
         </div>
 
+        <div class="rbac-card">
+            <div class="card-icon">🔎</div>
+            <h2>Audit log</h2>
+            <p>Consultez les modifications enregistrées et vérifiez la chaîne de hash</p>
+            <ul>
+                <li>Historique des écritures</li>
+                <li>Filtres par table, opération et utilisateur</li>
+                <li>Vérification d'intégrité SHA256</li>
+            </ul>
+            <a href="{% url 'audit_log' %}" class="btn btn-info">
+                Ouvrir l'audit →
+            </a>
+        </div>
+
     </div>
 
     <!-- Informations supplémentaires -->

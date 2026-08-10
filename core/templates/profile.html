@@ -22,6 +22,7 @@
             --soft: #f5f8f6;
             --white: #ffffff;
             --danger: #9b2c2c;
+            --warning: #946200;
         }
 
         body {
@@ -103,6 +104,11 @@
             background: var(--blue);
             border-color: var(--blue);
             color: var(--white);
+        }
+
+        .button.neutral {
+            background: var(--white);
+            color: var(--ink);
         }
 
         .button.danger {
@@ -256,17 +262,39 @@
             word-break: break-word;
         }
 
-        .todo-list {
+        .todo-list,
+        .status-list {
             display: grid;
             gap: 10px;
         }
 
-        .todo-item {
+        .todo-item,
+        .status-item {
             display: grid;
-            grid-template-columns: 28px minmax(0, 1fr);
+            grid-template-columns: minmax(0, 1fr) auto;
             gap: 10px;
             align-items: center;
             padding: 12px;
+        }
+
+        .status-item {
+            background: var(--white);
+            border: 1px solid var(--line);
+            border-radius: 8px;
+        }
+
+        .status-value {
+            color: var(--green-dark);
+            font-weight: 800;
+            text-align: right;
+        }
+
+        .status-warning {
+            color: var(--warning);
+        }
+
+        .status-danger {
+            color: var(--danger);
         }
 
         .check {
@@ -353,8 +381,9 @@
             </a>
             <nav class="nav">
                 <a href="/">Accueil</a>
-                <a href="/admin/">Administration</a>
+                <a href="{% url 'profile' %}">Profil</a>
                 {% if is_staff or is_superuser %}
+                    <a href="/admin/">Administration</a>
                     <a href="/admin/rbac/">RBAC</a>
                 {% endif %}
                 <a href="/logout/">Deconnexion</a>
@@ -365,15 +394,11 @@
     <main class="page">
         <section class="hero">
             <div class="hero-main">
-                <span class="eyebrow">Dashboard profil</span>
+                <span class="eyebrow">Profil utilisateur</span>
                 <h1>Bonjour {{ user_first_name|default:user_name|default:user_email }}</h1>
                 <p class="lead">
-                    Retrouvez votre profil, les indicateurs principaux de la plateforme et les prochaines actions a traiter.
+                    Consultez votre identité, votre rôle applicatif, votre périmètre et les accès disponibles.
                 </p>
-                <div class="actions">
-                    <a class="button primary" href="/admin/">Ouvrir le dashboard</a>
-                    <a class="button blue" href="/api/statistics/">API statistiques</a>
-                </div>
             </div>
 
             <aside class="hero-side">
@@ -389,73 +414,46 @@
         </section>
 
         <section class="stats-grid" aria-label="Statistiques">
-            <div class="stat">
-                <span class="stat-value">{{ dashboard.communes_count }}</span>
-                <span class="stat-label">Communes</span>
-            </div>
-            <div class="stat">
-                <span class="stat-value">{{ dashboard.bosquets_total }}</span>
-                <span class="stat-label">Bosquets</span>
-            </div>
-            <div class="stat">
-                <span class="stat-value">{{ dashboard.arbres_total }}</span>
-                <span class="stat-label">Arbres</span>
-            </div>
-            <div class="stat">
-                <span class="stat-value">{{ dashboard.pg_total }}</span>
-                <span class="stat-label">Groupes producteurs</span>
-            </div>
+            {% for metric in user_metrics %}
+                <div class="stat">
+                    <span class="stat-value">{{ metric.value }}</span>
+                    <span class="stat-label">{{ metric.label }}</span>
+                </div>
+            {% endfor %}
         </section>
 
         <div class="grid">
             <section class="panel">
                 <h2>Informations du compte</h2>
                 <div class="profile-grid">
-                    <div class="field">
-                        <span class="label">Email</span>
-                        <span class="value">{{ user_email|default:"-" }}</span>
-                    </div>
-                    <div class="field">
-                        <span class="label">Nom</span>
-                        <span class="value">{{ user_name|default:"-" }}</span>
-                    </div>
-                    <div class="field">
-                        <span class="label">Prenom</span>
-                        <span class="value">{{ user_first_name|default:"-" }}</span>
-                    </div>
-                    <div class="field">
-                        <span class="label">Telephone</span>
-                        <span class="value">{{ user_phone|default:"-" }}</span>
-                    </div>
-                    <div class="field">
-                        <span class="label">Staff</span>
-                        <span class="value">{% if is_staff %}Oui{% else %}Non{% endif %}</span>
-                    </div>
-                    <div class="field">
-                        <span class="label">Superutilisateur</span>
-                        <span class="value">{% if is_superuser %}Oui{% else %}Non{% endif %}</span>
-                    </div>
+                    {% for label, value in account_fields %}
+                        <div class="field">
+                            <span class="label">{{ label }}</span>
+                            <span class="value">{{ value|default:"-" }}</span>
+                        </div>
+                    {% endfor %}
                 </div>
             </section>
 
             <aside class="panel">
-                <h2>To-do list</h2>
-                <div class="todo-list">
-                    {% for item in todo_list %}
-                        <div class="todo-item {% if item.status == 'done' %}done{% endif %}">
-                            <span class="check">{% if item.status == 'done' %}✓{% endif %}</span>
-                            <span>
-                                <span class="todo-label">{{ item.label }}</span>
-                                <span class="todo-state">{% if item.status == 'done' %}Termine{% else %}A faire{% endif %}</span>
+                <h2>Statut et accès</h2>
+                <div class="status-list">
+                    {% for item in status_cards %}
+                        <div class="status-item">
+                            <span class="todo-label">{{ item.label }}</span>
+                            <span class="status-value {% if item.state == 'warning' %}status-warning{% endif %}{% if item.state == 'danger' %}status-danger{% endif %}">
+                                {{ item.value }}
                             </span>
                         </div>
                     {% endfor %}
                 </div>
+                {% if postgres_role_description %}
+                    <p class="lead" style="font-size: 14px; margin-top: 14px;">{{ postgres_role_description }}</p>
+                {% endif %}
                 <div class="actions">
-                    <a class="button primary" href="/admin/">Traiter les donnees</a>
-                    {% if is_staff or is_superuser %}
-                        <a class="button blue" href="/admin/rbac/">Gerer les roles</a>
-                    {% endif %}
+                    {% for action in quick_actions %}
+                        <a class="button {{ action.style }}" href="{{ action.url }}">{{ action.label }}</a>
+                    {% endfor %}
                 </div>
             </aside>
         </div>

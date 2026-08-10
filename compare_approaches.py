@@ -8,8 +8,11 @@ import django
 os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'config.settings')
 django.setup()
 
-from django.contrib.auth.models import User, Group
+from django.contrib.auth import get_user_model
+from django.contrib.auth.models import Group
 from core.models_rbac import UserRole
+
+User = get_user_model()
 
 def compare_approaches():
     """Comparer les deux approches de gestion des rôles"""

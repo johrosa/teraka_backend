@@ -8,7 +8,9 @@ import django
 os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'config.settings')
 django.setup()
 
-from django.contrib.auth.models import User
+from django.contrib.auth import get_user_model
+
+User = get_user_model()
 
 # Utilisateurs RBAC
 rbac_users = [
@@ -26,7 +28,7 @@ print()
 
 for username in rbac_users:
     try:
-        user = User.objects.get(username=username)
+        user = User.objects.get(email=f"{username}@teraka.local")
         user.set_password('test123')
         user.save()
         print(f"✓ {username}: mot de passe réinitialisé")

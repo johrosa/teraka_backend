@@ -21,8 +21,10 @@ django.setup()
 
 from django.conf import settings
 from rest_framework_simplejwt.tokens import RefreshToken
-from django.contrib.auth.models import User
+from django.contrib.auth import get_user_model
 from django.db import connection
+
+User = get_user_model()
 
 # Configuration PostgREST
 POSTGREST_URL = "http://localhost:3000"
@@ -58,13 +60,17 @@ def create_test_users():
     users = {}
     for role_name, (username, display_role, perms) in ROLES_TEST.items():
         try:
-            user = User.objects.get(username=username)
+            user = User.objects.get(email=f"{username}@teraka.local")
             print(f"  ℹ️  {username:<20} (rôle: {display_role:<15}) - Existant")
         except User.DoesNotExist:
             user = User.objects.create_user(
-                username=username,
                 email=f"{username}@teraka.local",
-                password='testpass123'
+                password='testpass123',
+                uuid_user=uuid4(),
+                nom=username,
+                genre='NA',
+                role=display_role,
+                is_active=True,
             )
             print(f"  ✅ {username:<20} (rôle: {display_role:<15}) - Créé")
         

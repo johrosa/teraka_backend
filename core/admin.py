@@ -14,6 +14,18 @@ from core.models_rbac import (
 from core.models import Users
 
 excluded_models = {UserRole, FieldMapping, Users}
+excluded_model_names = {
+    # Ces modeles introspectes ne correspondent pas au schema courant ou ont
+    # une interface dediee plus fiable.
+    'AuditLog',
+    'PgSuivi',
+    'PgPhoto',
+    'PgSuiviAdmin',
+    'PhotoAutorisationBosquet',
+    'PhotoAutorisationBosquetSuivi',
+    'PhotoDocFoncierBosquet',
+    'PhotoDocFoncierBosquetSuivi',
+}
 
 
 def get_rbac_postgres_roles_from_db():
@@ -40,14 +52,17 @@ def get_rbac_postgres_roles_from_db():
 for model in app_models:
     if model in excluded_models:
         continue
-    if model.__name__.startswith('Auth'):
+    if model.__name__.startswith(('Auth', 'Django')):
+        continue
+    if model.__name__ in excluded_model_names:
         continue
     
     try:
         # On crée une classe qui hérite de GISModelAdmin
         @admin.register(model)
         class DynamicGeoAdmin(admin.GISModelAdmin):
-            list_display = [field.name for field in model._meta.fields]
+            list_display = [field.attname for field in model._meta.fields]
+            list_select_related = False
 
             # Paramètres pour forcer l'affichage de la carte
             gis_widget_kwargs = {

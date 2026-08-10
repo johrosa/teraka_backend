@@ -16,11 +16,14 @@ ensure_project_root()
 os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'config.settings')
 django.setup()
 
-from django.contrib.auth.models import User
+from django.contrib.auth import get_user_model
 from rest_framework_simplejwt.tokens import RefreshToken
 
+User = get_user_model()
+
 # Configuration
-BASE_URL = 'http://localhost:8000'
+DJANGO_PORT = os.environ.get('DJANGO_PORT', '8050')
+BASE_URL = os.environ.get('TERAKA_BASE_URL', f'http://localhost:{DJANGO_PORT}')
 
 # Couleurs pour le terminal
 class Colors:
