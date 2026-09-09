@@ -21,6 +21,7 @@ class PostgrestTokenSerializer(TokenObtainPairSerializer):
 
         # Claims pour PostgREST
         token['role'] = role
+        token['role_teraka'] = user.role
         token['user_id'] = str(user.pk)
         token['username'] = user.username
         token['is_validator'] = user.is_staff

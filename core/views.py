@@ -615,6 +615,7 @@ class LoginForPostgrestView(TokenObtainPairView):
         role = user.role or 'Expansion_L1'
         refresh = RefreshToken()
         refresh['role'] = role
+        refresh['role_teraka'] = user.role
         refresh['user_id'] = str(user.uuid_user)
         refresh['username'] = user.email
         refresh['is_validator'] = role in VALIDATOR_ROLES or role == 'postgres'

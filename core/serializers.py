@@ -16,12 +16,10 @@ class PostgrestTokenSerializer(TokenObtainPairSerializer):
             # 'postgres' = superuser (utile pour les admins)
             # ou utiliser 'Expansion_L1' pour les utilisateurs standard
             role = 'postgres' if user.is_superuser else 'Expansion_L1'
-        except Exception as e:
-            # En cas d'erreur, utiliser postgres comme fallback
-            role = 'postgres'
         
         # On définit les "claims" pour PostgREST
         token['role'] = role
+        token['role_teraka'] = user.role
         token['user_id'] = str(user.pk)
         token['username'] = user.username
         try:
