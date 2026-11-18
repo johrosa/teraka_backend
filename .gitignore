@@ -12,3 +12,4 @@ qgis_help.txt
 
 # local database backups
 /backups/
+/logs/

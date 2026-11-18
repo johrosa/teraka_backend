@@ -14,6 +14,7 @@ import logging
 from pathlib import Path
 from typing import Optional, Tuple
 import json
+import socket
 
 # Configuration du logging
 logging.basicConfig(
@@ -29,7 +30,7 @@ DJANGO_DIR = PROJECT_DIR
 class ServerManager:
     """Gestionnaire pour les serveurs Django et PostgREST"""
     
-    def __init__(self, env: str = "development", django_port: int = 8000, postgrest_port: int = 3000):
+    def __init__(self, env: str = "development", django_port: int = 8051, postgrest_port: int = 3050):
         self.env = env
         self.django_port = django_port
         self.postgrest_port = postgrest_port
@@ -46,6 +47,21 @@ class ServerManager:
     def validate_environment(self) -> bool:
         """Valide que tous les fichiers nécessaires existent"""
         errors = []
+
+        if self.django_port == self.postgrest_port:
+            errors.append('Django et PostgREST doivent utiliser des ports differents.')
+
+        for name, port in (('Django', self.django_port), ('PostgREST', self.postgrest_port)):
+            try:
+                with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as probe:
+                    if hasattr(socket, 'SO_EXCLUSIVEADDRUSE'):
+                        probe.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
+                    probe.bind(('0.0.0.0', port))
+            except OSError:
+                errors.append(
+                    f'{name}: port {port} indisponible. Arretez le service existant '
+                    'ou choisissez un autre port avec --django-port/--postgrest-port.'
+                )
         
         if not self.manage_py.exists():
             errors.append(f"manage.py introuvable à {self.manage_py}")
@@ -64,9 +80,7 @@ class ServerManager:
             return False
         
         # Vérifier PostgreSQL
-        self.check_postgresql()
-        
-        return True
+        return self.check_postgresql()
     
     def check_postgresql(self):
         """Vérifie que PostgreSQL est accessible"""
@@ -74,23 +88,16 @@ class ServerManager:
         
         try:
             import psycopg2
-            conn_string = "postgres://postgres:ad,in@127.0.0.1:5432/teraka"
-            # Parser le connection string
             try:
-                from urllib.parse import urlparse
-                parsed = urlparse(conn_string)
-                host = parsed.hostname or '127.0.0.1'
-                port = parsed.port or 5432
-                user = parsed.username or 'postgres'
-                password = parsed.password or ''
-                db = parsed.path.lstrip('/') or 'teraka'
+                from django.conf import settings
+                database = settings.DATABASES['default']
                 
                 conn = psycopg2.connect(
-                    host=host,
-                    port=port,
-                    user=user,
-                    password=password,
-                    database=db,
+                    host=database['HOST'],
+                    port=database['PORT'],
+                    user=database['USER'],
+                    password=database['PASSWORD'],
+                    database=database['NAME'],
                     connect_timeout=5
                 )
                 conn.close()
@@ -209,6 +216,7 @@ class ServerManager:
                     new_conf_lines = []
                     replaced_port = False
                     replaced_dburi = False
+                    replaced_secret = False
                     for line in original_conf.splitlines():
                         stripped = line.strip()
                         if stripped.startswith('server-port'):
@@ -217,10 +225,15 @@ class ServerManager:
                         elif stripped.startswith('db-uri'):
                             new_conf_lines.append(f'db-uri = "{db_uri}"')
                             replaced_dburi = True
+                        elif stripped.startswith('jwt-secret'):
+                            new_conf_lines.append(f'jwt-secret = "{dj_settings.SIMPLE_JWT["SIGNING_KEY"]}"')
+                            replaced_secret = True
                         else:
                             new_conf_lines.append(line)
                     if not replaced_port:
                         new_conf_lines.append(f'server-port = {self.postgrest_port}')
+                    if not replaced_secret:
+                        new_conf_lines.append(f'jwt-secret = "{dj_settings.SIMPLE_JWT["SIGNING_KEY"]}"')
                     if not replaced_dburi:
                         insert_at = 0
                         for idx, l in enumerate(new_conf_lines):
@@ -233,10 +246,10 @@ class ServerManager:
                     temp_conf_path.write_text('\n'.join(new_conf_lines), encoding='utf-8')
                     logger.info(f"   📄 Config PostgREST générée (fallback): {temp_conf_path}")
             except Exception as e:
-                logger.warning(f"⚠️  Impossible de générer le fichier de conf PostgREST: {e}")
+                logger.error(f"❌ Impossible de générer le fichier de conf PostgREST: {e}")
                 import traceback
                 logger.debug(traceback.format_exc())
-                temp_conf_path = self.postgrest_conf
+                return None
             
             # PostgREST prend le fichier de config directement en argument
             cmd = [
@@ -606,25 +619,31 @@ def main():
         "--django-port",
         type=int,
         default=None,
-        help="Port Django (défaut: settings.DJANGO_PORT or 8000)"
+        help="Port Django (défaut: settings.DJANGO_PORT or 8051)"
     )
     parser.add_argument(
         "--postgrest-port",
         type=int,
         default=None,
-        help="Port PostgREST (défaut: settings.POSTGREST_PORT or 3000)"
+        help="Port PostgREST (défaut: settings.POSTGREST_PORT or 3050)"
     )
     
     args = parser.parse_args()
 
+    # Propagate CLI ports to Django and its child process before loading settings.
+    if args.django_port is not None:
+        os.environ['DJANGO_PORT'] = str(args.django_port)
+    if args.postgrest_port is not None:
+        os.environ['POSTGREST_PORT'] = str(args.postgrest_port)
+
     # Déterminer les ports en priorité: CLI args > Django settings > ENV > hardcoded defaults
     
     if dj_settings:
-        default_django_port = getattr(dj_settings, 'DJANGO_PORT', 8000)
-        default_postgrest_port = getattr(dj_settings, 'POSTGREST_PORT', 3000)
+        default_django_port = getattr(dj_settings, 'DJANGO_PORT', 8051)
+        default_postgrest_port = getattr(dj_settings, 'POSTGREST_PORT', 3050)
     else:
-        default_django_port = int(os.environ.get('DJANGO_PORT', 8000))
-        default_postgrest_port = int(os.environ.get('POSTGREST_PORT', 3000))
+        default_django_port = int(os.environ.get('DJANGO_PORT', 8051))
+        default_postgrest_port = int(os.environ.get('POSTGREST_PORT', 3050))
 
     django_port = args.django_port if args.django_port is not None else default_django_port
     postgrest_port = args.postgrest_port if args.postgrest_port is not None else default_postgrest_port

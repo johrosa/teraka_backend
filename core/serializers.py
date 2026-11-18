@@ -12,10 +12,8 @@ class PostgrestTokenSerializer(TokenObtainPairSerializer):
             user_role = UserRole.objects.select_related('role').get(user=user)
             role = user_role.role.code
         except UserRole.DoesNotExist:
-            # Si l'utilisateur n'a pas de rôle assigné, utiliser un rôle par défaut
-            # 'postgres' = superuser (utile pour les admins)
-            # ou utiliser 'Expansion_L1' pour les utilisateurs standard
-            role = 'postgres' if user.is_superuser else 'Expansion_L1'
+            # Use an application role rather than the database owner's login role.
+            role = 'ADMIN' if user.is_superuser else 'Expansion_L1'
         
         # On définit les "claims" pour PostgREST
         token['role'] = role

@@ -37,6 +37,15 @@ class JwtRoleClaimsTests(SimpleTestCase):
         self.assertFalse(token['is_validator'])
 
     @patch('core.models_rbac.UserRole.objects.select_related')
+    def test_superuser_without_assignment_uses_application_admin_role(self, query):
+        query.return_value.get.side_effect = UserRole.DoesNotExist
+        self.user.is_superuser = True
+        token = PostgrestTokenSerializer.get_token(self.user)
+        for candidate in (token, token.access_token):
+            self.assertEqual(candidate['role'], 'ADMIN')
+            self.assertTrue(candidate['is_validator'])
+
+    @patch('core.models_rbac.UserRole.objects.select_related')
     def test_database_error_does_not_issue_privileged_token(self, query):
         query.return_value.get.side_effect = DatabaseError('Role lookup failed')
         with self.assertRaises(DatabaseError):

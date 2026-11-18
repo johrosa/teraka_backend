@@ -189,10 +189,9 @@ DB_HOST = os.environ.get('DB_HOST', '127.0.0.1')
 DB_PORT = os.environ.get('DB_PORT', '5432')
 
 # Server Port Configuration
-DJANGO_PORT = int(os.environ.get('DJANGO_PORT', '8050'))
+DJANGO_PORT = int(os.environ.get('DJANGO_PORT', '8051'))
 POSTGREST_PORT = int(os.environ.get('POSTGREST_PORT', '3050'))
 ADMINER_PORT = int(os.environ.get('ADMINER_PORT', '8080'))
-POSTGRES_PORT = int(os.environ.get('POSTGRES_PORT', DB_PORT))
 
 if DATABASE_URL:
     from urllib.parse import urlparse
@@ -203,7 +202,9 @@ if DATABASE_URL:
     DB_PASSWORD = parsed.password or DB_PASSWORD
     DB_HOST = parsed.hostname or DB_HOST
     DB_PORT = str(parsed.port or DB_PORT)
-    POSTGRES_PORT = int(DB_PORT)
+
+# Published Docker host port can differ from the database connection port.
+POSTGRES_PORT = int(os.environ.get('POSTGRES_PORT', DB_PORT))
 
 DATABASES = {
     'default': {
@@ -251,6 +252,11 @@ CORS_ALLOWED_ORIGINS = [
     "http://localhost:8000",
     "http://127.0.0.1:8000",
 ]
+if 'CORS_ALLOWED_ORIGINS' in os.environ:
+    CORS_ALLOWED_ORIGINS = [
+        origin.strip() for origin in os.environ['CORS_ALLOWED_ORIGINS'].split(',')
+        if origin.strip()
+    ]
 CORS_ALLOW_CREDENTIALS = True
 
 LOGIN_REDIRECT_URL = '/accounts/profile/'
@@ -286,7 +292,11 @@ if os.name == 'nt': # Si vous êtes sur Windows
         GDAL_LIBRARY_PATH = os.path.join(VENV_PATH, 'Library', 'bin', 'gdal.dll')
         GEOS_LIBRARY_PATH = os.path.join(VENV_PATH, 'Library', 'bin', 'geos_c.dll')
 
-POSTGREST_UPSTREAM = os.environ.get('POSTGREST_UPSTREAM', f'http://127.0.0.1:{POSTGREST_PORT}')
+POSTGREST_UPSTREAM = (
+    os.environ.get('POSTGREST_UPSTREAM')
+    or os.environ.get('POSTGREST_URL')
+    or f'http://127.0.0.1:{POSTGREST_PORT}'
+)
 POSTGREST_MAX_ROWS = int(os.environ.get('POSTGREST_MAX_ROWS', '5000'))
 
 # ============================================================================
@@ -295,11 +305,11 @@ POSTGREST_MAX_ROWS = int(os.environ.get('POSTGREST_MAX_ROWS', '5000'))
 # Configure ports via environment variables or defaults below:
 #
 # Environment Variables:
-#   DJANGO_PORT=8000         — Django development/Gunicorn server
-#   POSTGREST_PORT=3000      — PostgREST API server
+#   DJANGO_PORT=8051         — Local Django server (8050 reserved for remote forwarding)
+#   POSTGREST_PORT=3050      — PostgREST API server
 #   ADMINER_PORT=8080        — Adminer database UI (optional)
-#   POSTGRES_PORT=5432       — PostgreSQL database
-#   DB_PORT=5432             — Alias for POSTGRES_PORT
+#   POSTGRES_PORT=5433       — Published PostgreSQL Docker host port
+#   DB_PORT=5432             — Database connection port (inside Docker)
 #
 # Usage in code:
 #   from django.conf import settings
@@ -308,8 +318,8 @@ POSTGREST_MAX_ROWS = int(os.environ.get('POSTGREST_MAX_ROWS', '5000'))
 #   print(settings.POSTGRES_PORT)
 #
 # Docker Compose:
-#   export DJANGO_PORT=8000 POSTGREST_PORT=3000
-#   docker compose up
+#   export DJANGO_PORT=8050 POSTGREST_PORT=3050
+#   docker compose -f docker-compose.prod.yml up -d
 #
 # ============================================================================
 PORT_CONFIG = {

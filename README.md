@@ -113,6 +113,25 @@ Important settings in `api/postgrest.conf`:
 
 ### Running locally without Docker
 
+The local QGIS plugin connects to `http://127.0.0.1:8051` in **Django** mode.
+Port `8050` can remain assigned to the remote server forwarded by VS Code.
+PostgREST runs on `3050`, and Django forwards `/api/data/` to
+`http://127.0.0.1:3050`. Use an account from the local database; tokens issued
+by the remote server cannot authenticate against the local stack.
+Run `python manage.py migrate` before the first launch so the application
+`ADMIN` role has the schema and table permissions required by PostgREST.
+
+On Windows, run `run_servers.bat`. It preserves the active Python/Conda
+environment and rejects ports already in use. It does not require a Conda
+environment named `teraka`.
+
+Custom ports must be passed to the launcher so the child processes and the
+proxy use the same configuration:
+
+```bash
+python run_servers.py --django-port 8051 --postgrest-port 3050
+```
+
 On Windows, use the launcher script and the local Python environment:
 
 ```bash

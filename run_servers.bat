@@ -28,7 +28,8 @@ if exist "%CONDA_PREFIX%\Scripts\activate.bat" (
 REM 3. Activer l'environnement si le script est trouvé
 if defined CONDA_ACTIVATE (
     echo Activation de l'environnement avec !CONDA_ACTIVATE!
-    call "!CONDA_ACTIVATE!" teraka
+    call "!CONDA_ACTIVATE!"
+    if errorlevel 1 goto :FAILED
 ) else (
     echo [ATTENTION] Conda n'a pas ete trouve automatiquement.
     echo Assurez-vous que Python ou Conda est dans votre PATH.
@@ -36,7 +37,18 @@ if defined CONDA_ACTIVATE (
 
 :LAUNCH
 REM 4. Lancer le script Python
-conda deactivate & conda activate teraka & python run_servers.py %*
+REM Le port 8050 reste disponible pour la redirection distante de VS Code.
+if not defined DJANGO_PORT set "DJANGO_PORT=8051"
+if not defined POSTGREST_PORT set "POSTGREST_PORT=3050"
+python run_servers.py %*
+set "SERVER_EXIT_CODE=!ERRORLEVEL!"
 
 popd
 pause
+exit /b %SERVER_EXIT_CODE%
+
+:FAILED
+echo [ERREUR] Impossible d'activer l'environnement Conda.
+popd
+pause
+exit /b 1
