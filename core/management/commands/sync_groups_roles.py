@@ -1,15 +1,14 @@
 """
-Management command to sync Django Groups with PostgreSQL roles.
-Use this to ensure auth.Group entries automatically create/update DB roles.
+Synchronize Django Groups with the Django Role catalog.
+This command does not create PostgreSQL roles or grant SQL privileges.
 """
 from django.core.management.base import BaseCommand
 from django.contrib.auth.models import Group
-from core.models_rbac import Role, DEFAULT_POSTGRES_ROLES
-from django.db import connection
+from core.models_rbac import Role
 
 
 class Command(BaseCommand):
-    help = 'Sync Django auth.Group with PostgreSQL roles (Role model)'
+    help = 'Sync Django Groups with the Django Role catalog (no PostgreSQL DDL)'
 
     def add_arguments(self, parser):
         parser.add_argument(
@@ -28,12 +27,12 @@ class Command(BaseCommand):
         create = options.get('create', False)
 
         self.stdout.write(self.style.SUCCESS('=' * 60))
-        self.stdout.write('🔄 Django Groups ↔ PostgreSQL Roles Sync')
+        self.stdout.write('🔄 Django Groups ↔ Django Role catalog')
         self.stdout.write(self.style.SUCCESS('=' * 60))
 
         # Step 1: Get all current roles from DB
         db_roles = set(Role.objects.values_list('code', flat=True))
-        self.stdout.write(f"\n📊 Database roles: {len(db_roles)}")
+        self.stdout.write(f"\n📊 Catalog entries: {len(db_roles)}")
         for role in sorted(db_roles):
             self.stdout.write(f"  • {role}")
 
@@ -56,7 +55,7 @@ class Command(BaseCommand):
 
         if missing_roles:
             self.stdout.write(
-                self.style.WARNING(f"\n⚠️  Missing DB Roles (exist in Groups but not in Role model):")
+                self.style.WARNING(f"\n⚠️  Missing catalog entries (exist in Groups but not in Role model):")
             )
             for role in sorted(missing_roles):
                 self.stdout.write(f"  • {role}")

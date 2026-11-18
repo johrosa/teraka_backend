@@ -22,7 +22,7 @@ The production-like stack includes:
 
 - `Dockerfile` — builds the backend image with Python, GDAL, and project dependencies
 - `docker-compose.prod.yml` — production-like Docker Compose configuration
-- `api/postgrest.conf` — PostgREST server configuration mounted into the container
+- `docker/nginx.conf` — proxy HTTP et distribution des fichiers statiques
 - `run_servers.py` — unified launcher for Django and PostgREST in local / development mode
 - `requirements.txt` — Python dependencies
 
@@ -36,80 +36,76 @@ The production-like stack includes:
 
 ## Deployment
 
-### Docker Compose (recommended)
+### Docker Compose
 
-From `backend_django/`:
-
-```bash
-docker compose -f docker-compose.prod.yml up --build -d
-```
-
-This starts:
-- `postgres` on port `5432`
-- `postgrest` on port `3000`
-- `backend` (Django) on port `8000`
-- `adminer` on port `8080`
-
-### Standalone backend image
-
-Build only the backend image from `backend_django/`:
+Depuis la racine du projet, copier `.env.example` vers `.env` (`copy .env.example .env` sous Windows, `cp .env.example .env` sous Linux).
+Adapter `DB_PASSWORD` et `DJANGO_SECRET_KEY` (au moins 32 caractères), puis :
 
 ```bash
-docker build -t teraka_backend .
+docker compose config --quiet
+docker compose up -d --build
 ```
 
-Run the backend container connected to an existing PostgreSQL database:
+Accès par défaut :
+- Application et fichiers statiques : http://localhost:8081/admin/
+- Django direct : http://localhost:8050/ (sans les fichiers statiques Nginx)
+- PostgREST : http://localhost:3050/
+- PostgreSQL : conteneur externe `postgresql`, port interne 5432
+
+Les ports hôte sont configurables avec `HTTP_PORT`, `DJANGO_PORT`, `POSTGREST_PORT` et `POSTGRES_PORT`. Les ports internes restent fixes.
+PostgREST est configuré par les variables Compose, sans charger `api/postgrest.conf`.
+Sa clé JWT est identique à celle de Django.
+
+### Réutiliser le conteneur `postgresql`
+
+Compose utilise maintenant le conteneur existant `postgresql` et ne crée plus de serveur PostgreSQL ni de volume pour la base.
+Renseigner dans `.env` les identifiants de la base existante : `DB_HOST=postgresql`, `DB_PORT=5432` (port interne), `DB_NAME`, `DB_USER`, `DB_PASSWORD`.
+
+Créer une fois le réseau partagé et y connecter le conteneur existant :
 
 ```bash
-docker run --rm -p 8000:8000 \
-  -e DJANGO_SECRET_KEY=your-secret-key \
-  -e DATABASE_URL=postgres://postgres:admin@host:5432/teraka \
-  -e ALLOWED_HOSTS=localhost,127.0.0.1 \
-  teraka_backend
+docker network create teraka_network
+docker network connect teraka_network postgresql
 ```
 
-### Docker Compose pre-steps
+Si le réseau existe déjà ou si le conteneur y est déjà connecté, ignorer uniquement l'erreur correspondante. On peut aussi réutiliser un réseau Docker personnalisé existant en définissant `DOCKER_NETWORK` dans `.env`.
 
-Before starting the stack, ensure the database has the required Postgres role and schema permissions for PostgREST.
+Vérifier PostGIS dans la base choisie (adapter utilisateur et base) :
 
 ```bash
-docker compose -f docker-compose.prod.yml up -d postgres
+docker exec postgresql psql -U postgres -d teraka -c "SELECT extversion FROM pg_extension WHERE extname = 'postgis';"
 ```
 
-Then create the anonymous role:
+PostGIS doit être installé sur le serveur et activé dans cette base. Les tables métier (`users`, etc.) doivent déjà exister : les modèles `managed=False` ne sont pas créés par Django. Si elles sont absentes, restaurer un dump de la base métier avant les migrations.
 
 ```bash
-docker compose -f docker-compose.prod.yml exec -T postgres psql -U ${DB_USER:-postgres} -d ${DB_NAME:-teraka} -c "CREATE ROLE web_anon NOLOGIN; GRANT USAGE ON SCHEMA public TO web_anon;"
+docker compose run --rm backend python manage.py migrate
+docker compose run --rm backend python manage.py sync_groups_roles --create
+docker compose run --rm backend python manage.py sync_rbac_permissions --create
+docker compose up -d --build
 ```
 
-### Environment variables
+Le rôle PostgREST `web_anon` doit aussi exister dans la base. Les services ne gèrent plus le démarrage ni la disponibilité de PostgreSQL : démarrer `postgresql` avant cette stack.
 
-The Compose file uses the following env vars with defaults:
+Les exemples supposent `DB_USER=postgres` et `DB_NAME=teraka`.
+Les migrations sont explicites pour permettre la restauration préalable du schéma métier.
+Les fichiers media et statiques utilisent des volumes persistants. La base reste gérée par le conteneur externe. Le code est intégré à l'image ; reconstruire après modification.
 
-- `DB_USER` — default `postgres`
-- `DB_PASSWORD` — default `admin`
-- `DB_NAME` — default `teraka`
-- `DB_PORT` — default `5432`
-- `DJANGO_PORT` — default `8000`
-- `POSTGREST_PORT` — default `3000`
-- `ENV` — default `production`
-- `DEBUG` — default `False`
-- `DJANGO_SECRET_KEY` — default `change-me-in-production`
-- `ALLOWED_HOSTS` — default `localhost,127.0.0.1`
+```bash
+docker compose logs -f backend postgrest
+docker compose --profile tools up -d adminer
+docker compose down
+```
 
-For local use, create a `.env` file or export the variables before launching.
+Adminer est facultatif, accessible sur http://localhost:8080/ (serveur : `postgres`). `down` conserve les volumes ; `down -v` supprime les volumes media et statiques de cette stack.
 
-### Using the bundled PostgREST config
+Pour utiliser le fichier de production et activer le service de sauvegarde existant :
 
-The `postgrest` service mounts `./api/postgrest.conf` into the container and starts PostgREST with that config file.
+```bash
+docker compose -f docker-compose.prod.yml --profile backups up -d --build
+```
 
-Important settings in `api/postgrest.conf`:
-- `db-uri` — points to the PostgreSQL service
-- `db-schema` — usually `public`
-- `db-anon-role` — should match the table access role (`web_anon`)
-- `jwt-secret` — must match the Django JWT signing key if JWT authentication is used
-- `server-host` — set to `0.0.0.0` for Docker container binding
-- `server-port` — set to `3000`
+Configurer les paramètres SMTP et de sauvegarde de `.env.example` dans ce cas. Les dumps sont écrits dans `./backups`. Pour une exposition publique, configurer HTTPS sur le proxy frontal.
 
 ### Running locally without Docker
 
@@ -187,13 +183,7 @@ This ensures:
 
 ## Access URLs
 
-- Django admin: `http://localhost:8000/admin/`
-- Login API: `http://localhost:8000/api/login/`
-- PostgREST API: `http://localhost:3000`
+- Django admin: `http://localhost:8081/admin/`
+- Login API: `http://localhost:8081/api/login/`
+- PostgREST API: `http://localhost:3050`
 - Adminer: `http://localhost:8080`
-
-## Notes
-
-- The folder `api/postgrest.conf` is intentionally mounted into the PostgREST container for configuration consistency.
-- The production Docker stack uses Gunicorn for Django on Linux/macOS, while Windows uses Django's development server as a compatibility fallback.
-- If you change database credentials, update both the compose env vars and `api/postgrest.conf` accordingly.

@@ -8,6 +8,7 @@ from core.models_rbac import (
     ADMIN_ALL_ACCESS_ROLES,
     DEFAULT_POSTGRES_ROLE_CODES,
     USER_ROLE_PERMISSION_ALIASES,
+    Role,
     UserRole,
     FieldMapping,
 )
@@ -30,6 +31,9 @@ excluded_model_names = {
 
 def get_rbac_postgres_roles_from_db():
     roles = list(DEFAULT_POSTGRES_ROLE_CODES)
+    for code in Role.objects.values_list('code', flat=True):
+        if code not in roles:
+            roles.append(code)
 
     try:
         with connection.cursor() as cursor:
@@ -147,7 +151,8 @@ import pandas as pd
 from io import BytesIO, TextIOWrapper
 from django import forms
 from django.contrib import admin, messages
-from django.db import connection
+from django.db import connection, transaction
+import os
 from django.shortcuts import render, redirect
 from django.urls import path
 from django.utils.decorators import method_decorator
@@ -247,31 +252,53 @@ class RBACImportView(View):
             roles = get_rbac_postgres_roles_from_db()
             matrix_roles = [role for role in roles if role in df.columns]
 
-            with connection.cursor() as cursor:
+            with transaction.atomic(), connection.cursor() as cursor:
+                quote = connection.ops.quote_name
+                # The current Compose stack uses the same login for Django and PostgREST.
+                login_role = os.environ.get('POSTGREST_AUTHENTICATOR_ROLE', '') or connection.settings_dict['USER']
+                cursor.execute("SELECT 1 FROM pg_roles WHERE rolname = %s", [login_role])
+                if not cursor.fetchone():
+                    raise ValueError(f"Compte PostgreSQL PostgREST absent : {login_role}")
+                # Validate every table before resetting any permissions.
+                tables = {}
+                for value in df['Table']:
+                    table = str(value).strip()
+                    if not table or table == 'nan':
+                        continue
+                    name = table.removeprefix('public.')
+                    cursor.execute("SELECT c.relname FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='public' AND c.relname=%s AND c.relkind IN ('r','p','v','m','f')", [name])
+                    row = cursor.fetchone()
+                    if not row:
+                        raise ValueError(f"Table public inconnue : {table}")
+                    tables[table] = 'public.' + quote(row[0])
                 # ÉTAPE 0 : CRÉATION AUTOMATIQUE DES RÔLES
                 for role in roles:
                     cursor.execute("SELECT 1 FROM pg_roles WHERE rolname = %s", [role])
                     exists = cursor.fetchone()
 
                     if not exists:
-                        cursor.execute(f'CREATE ROLE "{role}" NOLOGIN;')
+                        cursor.execute(f'CREATE ROLE {quote(role)} NOLOGIN;')
 
-                    cursor.execute(f'GRANT "{role}" TO authenticator;')
+                    if role != login_role:
+                        cursor.execute(f'GRANT {quote(role)} TO {quote(login_role)};')
+                    cursor.execute(f'GRANT USAGE ON SCHEMA public TO {quote(role)};')
 
                 for enum_role, source_role in USER_ROLE_PERMISSION_ALIASES.items():
                     if enum_role in roles and source_role in roles:
-                        cursor.execute(f'GRANT "{source_role}" TO "{enum_role}";')
+                        cursor.execute(f'GRANT {quote(source_role)} TO {quote(enum_role)};')
 
                 # ÉTAPE 1 : NETTOYAGE
                 for role in roles:
-                    cursor.execute(f'REVOKE ALL PRIVILEGES ON ALL TABLES IN SCHEMA public FROM "{role}";')
-                    cursor.execute(f'REVOKE ALL PRIVILEGES ON ALL SEQUENCES IN SCHEMA public FROM "{role}";')
+                    cursor.execute(f'REVOKE ALL PRIVILEGES ON ALL TABLES IN SCHEMA public FROM {quote(role)};')
+                    cursor.execute(f'REVOKE ALL PRIVILEGES ON ALL SEQUENCES IN SCHEMA public FROM {quote(role)};')
 
                 # ÉTAPE 2 : APPLICATION DE LA MATRICE
                 for _, row in df.iterrows():
                     table_name = str(row['Table']).strip()
                     if not table_name or table_name == 'nan':
                         continue
+
+                    table_name = tables[table_name]
 
                     for role in matrix_roles:
                         perms = str(row[role]).strip()
@@ -289,30 +316,29 @@ class RBACImportView(View):
                             actions.append("DELETE")
 
                         if actions:
-                            cursor.execute(f'GRANT {", ".join(actions)} ON TABLE {table_name} TO "{role}";')
+                            cursor.execute(f'GRANT {", ".join(actions)} ON TABLE {table_name} TO {quote(role)};')
                             if 'C' in perms:
                                 cursor.execute(
-                                    f'GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO "{role}";')
+                                    f'GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO {quote(role)};')
 
                         if 'V' in perms:
                             # Vérifier si la colonne "status_validation" existe
                             cursor.execute("""
                                 SELECT 1 FROM information_schema.columns 
-                                WHERE table_name = %s AND column_name = 'status_validation'
-                            """, [table_name])
+                                WHERE table_schema = 'public' AND table_name = %s AND column_name = 'status_validation'
+                            """, [str(row['Table']).strip().removeprefix('public.')])
 
                             if cursor.fetchone():
-                                cursor.execute(f'GRANT UPDATE (status_validation) ON TABLE {table_name} TO "{role}";')
+                                cursor.execute(f'GRANT UPDATE (status_validation) ON TABLE {table_name} TO {quote(role)};')
                             else:
                                 print(f"[AVERTISSEMENT] Colonne 'status_validation' non trouvée dans la table '{table_name}' - permission V ignorée pour le rôle '{role}'")
 
                 for role in ADMIN_ALL_ACCESS_ROLES:
                     if role in roles:
-                        cursor.execute(f'GRANT USAGE ON SCHEMA public TO "{role}";')
-                        cursor.execute(f'GRANT ALL PRIVILEGES ON ALL TABLES IN SCHEMA public TO "{role}";')
-                        cursor.execute(f'GRANT ALL PRIVILEGES ON ALL SEQUENCES IN SCHEMA public TO "{role}";')
+                        cursor.execute(f'GRANT USAGE ON SCHEMA public TO {quote(role)};')
+                        cursor.execute(f'GRANT ALL PRIVILEGES ON ALL TABLES IN SCHEMA public TO {quote(role)};')
+                        cursor.execute(f'GRANT ALL PRIVILEGES ON ALL SEQUENCES IN SCHEMA public TO {quote(role)};')
 
-            connection.commit()
             messages.success(request, "✅ Roles créés/vérifiés et matrice appliquée.")
             return redirect('/admin/')
 
@@ -320,7 +346,6 @@ class RBACImportView(View):
             print(f"[ERREUR] {e}")
             import traceback
             traceback.print_exc()
-            connection.rollback()
             messages.error(request, f"❌ Erreur lors de l'import : {e}")
             return render(request, "admin/csv_form.html", {"form": CsvImportForm()})
 

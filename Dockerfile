@@ -1,16 +1,14 @@
-FROM python:3.12-slim
+FROM python:3.12-slim-bookworm
 
 # Variables d'environnement
 ENV PYTHONUNBUFFERED=1 \
     PYTHONDONTWRITEBYTECODE=1 \
     PIP_NO_CACHE_DIR=1 \
-    PIP_DISABLE_PIP_VERSION_CHECK=1 \
-    DJANGO_PORT=8050
+    PIP_DISABLE_PIP_VERSION_CHECK=1
 
 # Installer les dépendances système
 RUN apt-get update && apt-get install -y --no-install-recommends \
     build-essential \
-    curl \
     gdal-bin \
     libgdal-dev \
     postgresql-client \
@@ -43,14 +41,14 @@ RUN mkdir -p /app/logs /app/media /app/staticfiles
 RUN chmod +x run_servers.py run_servers.sh
 
 # Collect static files
-RUN python manage.py collectstatic --noinput || true
+RUN python manage.py collectstatic --noinput
 
 # Exposer le port Django
 EXPOSE 8050
 
 # Healthcheck
 HEALTHCHECK --interval=30s --timeout=10s --start-period=40s --retries=3 \
-    CMD curl --fail --silent --show-error --max-time 5 "http://localhost:${DJANGO_PORT}/admin/" || exit 1
+    CMD python -c "import socket; s = socket.create_connection(('127.0.0.1', 8050), timeout=5); s.close()"
 
 # Lancer l'application Django via Gunicorn
-CMD ["sh", "-c", "exec gunicorn config.wsgi:application --bind=0.0.0.0:${DJANGO_PORT} --workers=${DJANGO_WORKERS:-4} --timeout=${DJANGO_TIMEOUT:-120}"]
+CMD ["gunicorn", "config.wsgi:application", "--bind=0.0.0.0:8050", "--workers=4", "--timeout=120"]
