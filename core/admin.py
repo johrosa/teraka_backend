@@ -12,6 +12,7 @@ from core.models_rbac import (
     FieldMapping,
 )
 from core.models import Users
+from core.forms import UsersAdminForm
 
 excluded_models = {UserRole, FieldMapping, Users}
 excluded_model_names = {
@@ -79,6 +80,7 @@ for model in app_models:
 
 @admin.register(Users)
 class UsersAdmin(admin.ModelAdmin):
+    form = UsersAdminForm
     list_display = [
         'email',
         'nom',
@@ -102,6 +104,7 @@ class UsersAdmin(admin.ModelAdmin):
                 'uuid_user',
                 'email',
                 'password',
+                'new_password',
                 'nom',
                 'prenom',
                 'num_tel',
