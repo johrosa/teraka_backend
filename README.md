@@ -165,6 +165,29 @@ If running Docker Compose, execute migrations within the container:
 docker compose -f docker-compose.prod.yml exec backend python manage.py migrate
 ```
 
+### Bosquet history: PostgreSQL error 42703 on `operateur_id`
+
+If an update to `bosquet_gps` fails because `bosquet_geom_historique.operateur_id`
+does not exist, inspect the database used by the failing API (local and remote
+deployments may have different trigger definitions):
+
+```bash
+python manage.py diagnose_bosquet_history
+python manage.py migrate core 0021
+python manage.py diagnose_bosquet_history
+```
+
+The diagnostic only reads column and trigger definitions. Migration `0021`
+restores the managed history function to write `uuid_operateur`, as required by
+the history table. It preserves the previous geometry, operator, verifier and
+area when the geometry changes. Audit triggers are retained. If a different
+active legacy trigger still inserts `operateur_id`, the migration stops and names
+it; review its definition from the diagnostic before changing that custom function.
+The migration does not add a duplicate operator column or republish bosquet data.
+Deploy the updated code and run these commands in the backend environment of
+the failing API. With production Compose, prefix each command with
+`docker compose -f docker-compose.prod.yml exec backend`.
+
 ### Django Groups ↔ PostgreSQL Roles Sync
 
 After deployment, synchronize Django Groups with PostgreSQL Roles and RBAC permissions:

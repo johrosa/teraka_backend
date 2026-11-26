@@ -739,6 +739,16 @@ class PostgrestProxyView(View):
                 response.status_code if response is not None else 502,
                 response.headers if response is not None else {},
             )
+        except requests.Timeout as exc:
+            logger.warning("PostgREST upstream timeout: %s", exc)
+            return JsonResponse(
+                {
+                    "detail": "Délai de réponse PostgREST dépassé.",
+                    "error": str(exc),
+                    "upstream": self.upstream,
+                },
+                status=504,
+            )
         except requests.RequestException as exc:
             logger.error(f"❌ PostgREST RequestException: {exc}")
             return JsonResponse(
