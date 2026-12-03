@@ -1,107 +1,53 @@
-/* Custom Admin Styles for Teraka */
-:root {
-    --teraka-green: #2d5a27;
-    --teraka-yellow: #f1c40f;
-    --teraka-white: #ffffff;
-}
-
-/* Navbar background */
-.main-header {
-    background-color: var(--teraka-green) !important;
-    border-bottom: 3px solid var(--teraka-yellow) !important;
-}
-
-/* Sidebar background */
-.main-sidebar {
-    background-color: #1e3d1a !important;
-}
-
-/* Sidebar active item */
-.nav-pills .nav-link.active, .nav-item.menu-open > .nav-link {
-    background-color: var(--teraka-yellow) !important;
-    color: #000 !important;
-}
-
-/* Brand logo area */
-.brand-link {
-    background-color: #1e3d1a !important;
-    border-bottom: 1px solid rgba(255,255,255,0.1) !important;
-}
-
-/* Buttons */
-.btn-primary {
-    background-color: var(--teraka-green) !important;
-    border-color: var(--teraka-green) !important;
-}
-
-.btn-primary:hover {
-    background-color: #23471e !important;
-}
-
-/* Links */
-a {
-    color: var(--teraka-green);
-}
-
-/* Dashboard cards headers */
-.card-primary.card-outline {
-    border-top: 3px solid var(--teraka-green);
-}
-
-/* ==========================================
-   1. CADRE GLOBAL ET CENTRAGE DU CONTENEUR
-   ========================================== */
-.login-box .login-logo {
-    max-width: 100% !important;
-    width: 100% !important;
-    display: flex !important;
-    justify-content: center !important; /* Centre horizontalement le lien parent */
-    align-items: center !important;
-    margin: 0 auto 20px auto !important;
-}
-
-/* Force le lien <a> à occuper tout l'espace et à centrer son contenu */
-.login-box .login-logo a {
-    display: flex !important;
-    justify-content: center !important; /* Centre horizontalement l'image */
-    align-items: center !important;
-    width: 100% !important;
-}
-
-/* ==========================================
-   2. RÉGLAGE DES DIMENSIONS ET DU CENTRAGE IMAGE
-   ========================================== */
-.login-box .login-logo img {
-    max-width: 100% !important;    
-    max-height: 80px !important;   /* Limite la hauteur de votre image géante */
-    width: auto !important;        
-    height: auto !important;
-    object-fit: contain !important;
-    margin-left: auto !important;  /* Double sécurité pour le centrage */
-    margin-right: auto !important; /* Double sécurité pour le centrage */
-}
-
-/* ==========================================
-   3. GESTION DES DEUX LOGOS (LIGHT / DARK)
-   ========================================== */
-
-/* PAR DÉFAUT (Mode Clair) : On cache le logo Dark */
-.login-box .login-logo .logo-dark,
-.login-box .login-logo img[src*="dark"] {
-    display: none !important;
-}
-/* On utilise 'flex' à la place de 'block' pour conserver le centrage */
-.login-box .login-logo .logo-light {
-    display: flex !important; 
-}
-
-/* SI LE MODE SOMBRE EST ACTIF */
-[data-bs-theme="dark"] .login-box .login-logo .logo-light,
-body.dark-mode .login-box .login-logo .logo-light {
-    display: none !important;
-}
-[data-bs-theme="dark"] .login-box .login-logo .logo-dark,
-[data-bs-theme="dark"] .login-box .login-logo img[src*="dark"],
-body.dark-mode .login-box .login-logo .logo-dark {
-    display: flex !important; /* On utilise 'flex' à la place de 'block' */
-}
+@import url("./teraka.css");
+/* Adapt Jazzmin's existing components without replacing its navigation or widgets. */
+body { font-family: var(--tk-font); }
+.content-wrapper, .app-main { background: var(--tk-canvas); }
+.content-wrapper, .app-main, .main-footer, .app-footer { color: var(--tk-ink); }
+:is(.main-header, .app-header).navbar { background: var(--tk-white) !important; border-bottom: 1px solid var(--tk-line); min-height: 64px; }
+:is(.main-header, .app-header).navbar .nav-link { color: var(--tk-muted) !important; font-size: .85rem; }
+:is(.main-header, .app-header).navbar .nav-link:hover { color: var(--tk-brand) !important; }
+.app-header .container-fluid { gap: 8px; }
+.app-header .container-fluid > .navbar-nav:first-child { flex-wrap: wrap; }
+.app-header .btn-navbar { color: var(--tk-muted); background: var(--tk-white); }
+.main-sidebar, .app-sidebar, .brand-link { background: var(--tk-forest) !important; }
+.brand-link { padding: 19px 16px; border-bottom: 1px solid rgb(255 255 255 / 13%) !important; color: #fff !important; }
+.brand-link .brand-image { background: #fff; border-radius: 8px; padding: 3px; opacity: 1; }
+.main-sidebar .sidebar, .app-sidebar .sidebar-wrapper { padding-inline: 12px; }
+.main-sidebar .nav-sidebar .nav-link, .app-sidebar .sidebar-menu .nav-link { border-radius: 7px; margin-block: 3px; color: #dbe8df; font-size: .875rem; }
+.main-sidebar .nav-sidebar .nav-link:hover, .app-sidebar .sidebar-menu .nav-link:hover { background: #285447; color: #fff; }
+.main-sidebar .nav-pills .nav-link.active, .main-sidebar .nav-item.menu-open > .nav-link, .app-sidebar .sidebar-menu .nav-link.active, .app-sidebar .menu-open > .nav-link { background: #dce9df !important; color: #153f35 !important; box-shadow: none; }
+.main-sidebar .nav-header, .app-sidebar .nav-header { color: #aec9bb; font-size: .72rem; letter-spacing: .025em; padding-top: 22px; }
+.app-sidebar .user-panel { color: #dbe8df; border-color: #527367; }
+.app-sidebar .user-panel a { color: inherit; overflow-wrap: anywhere; }
+.content-header, .app-content-header { padding: 22px 24px 12px; }
+.content-header h1, .app-content-header h3 { font: 700 1.6rem var(--tk-heading-font); color: var(--tk-ink); }
+.content-wrapper > .content, .app-main > .app-content { padding-inline: 24px; }
+.breadcrumb { font-size: .8rem; }
+:is(.content, .app-content) a:not(.btn):not(.button):not(.action-card) { color: var(--tk-brand); }
+:is(.content, .app-content) .card { border: 1px solid var(--tk-line); border-radius: 12px; box-shadow: 0 3px 14px rgb(21 63 53 / 4%); }
+:is(.content, .app-content) .card-header { background: var(--tk-white); border-bottom: 1px solid var(--tk-line); }
+.card-primary.card-outline { border-top: 3px solid var(--tk-brand); }
+.btn { border-radius: 7px; font-weight: 600; font-size: .875rem; padding: 10px 16px; }
+.btn-primary, .btn-success { background: var(--tk-forest) !important; border-color: var(--tk-forest) !important; color: #fff !important; }
+.btn-primary:hover, .btn-success:hover { background: #285b48 !important; }
+.btn-info { background: #e1eeeb; color: #153f35; border-color: #b6cec0; }
+.btn-warning { background: #fbefda; color: #674611; border-color: #e6cfaa; }
+.btn-secondary { background: var(--tk-white); color: var(--tk-muted); border-color: var(--tk-line); }
+.btn:focus-visible, .form-control:focus-visible, :is(.main-sidebar, .app-sidebar, .main-header, .app-header) a:focus-visible { outline: 3px solid #a16a1e; outline-offset: 3px; box-shadow: none; }
+:is(.main-sidebar, .app-sidebar) a:focus-visible { outline-color: var(--tk-amber); }
+.form-control { border-radius: 6px; border-color: var(--tk-line); min-height: 42px; color: var(--tk-ink); background: var(--tk-white); }
+.form-control:focus { border-color: var(--tk-brand); box-shadow: 0 0 0 3px rgb(32 105 79 / 12%); }
+.main-footer, .app-footer { border-color: var(--tk-line); background: var(--tk-white); font-size: .8rem; }
+.login-page { background: var(--tk-canvas); font-family: var(--tk-font); }
+.login-box { width: min(420px, calc(100% - 32px)); }
+.login-box .card { border-radius: 18px; border: 1px solid var(--tk-line); box-shadow: var(--tk-shadow); }
+.login-box .card-body { border-radius: 18px; padding: 32px; }
+.login-box .login-logo, .login-box .login-logo a { display: flex; align-items: center; justify-content: center; width: 100%; }
+.login-box .login-logo { margin: 0 auto 24px; }
+.login-box .login-logo img { max-width: 100%; max-height: 84px; width: auto; height: auto; object-fit: contain; margin-inline: auto; }
+.login-box .login-logo .logo-dark, .login-box .login-logo img[src*="dark"] { display: none !important; }
+.login-box .login-logo .logo-light { display: flex !important; }
+body.dark-mode, [data-bs-theme="dark"] { --tk-canvas: #14231e; --tk-white: #1c3027; --tk-ink: #e2ede6; --tk-muted: #b2c5b9; --tk-line: #3c5245; --tk-sage: #2e4c3c; --tk-brand: #8ccaa5; }
+body.dark-mode .login-box .login-logo .logo-light, [data-bs-theme="dark"] .login-box .login-logo .logo-light { display: none !important; }
+body.dark-mode .login-box .login-logo .logo-dark, body.dark-mode .login-box .login-logo img[src*="dark"], [data-bs-theme="dark"] .login-box .login-logo .logo-dark { display: flex !important; }
+@media (max-width: 767px) { .content-wrapper > .content, .app-main > .app-content { padding-inline: 12px; } .content-header, .app-content-header { padding: 18px 12px 10px; } .btn { white-space: normal; } }

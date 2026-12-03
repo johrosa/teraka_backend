@@ -1,6 +1,12 @@
 {% extends "admin/base_site.html" %}
 {% load admin_urls static %}
 
+{% block extrastyle %}
+{{ block.super }}
+<link rel="stylesheet" href="{% static 'core/css/dashboard.css' %}">
+{% endblock %}
+{% block content_title %}{% endblock %}
+
 {% block title %}Tableau de bord Teraka{% endblock %}
 
 {% block extrahead %}
@@ -16,11 +22,11 @@
 {% endblock %}
 
 {% block content %}
-<div class="dashboard-container">
+<div class="dashboard-container tk-dashboard">
 
     <!-- En-tête du dashboard -->
     <div class="dashboard-header">
-        <h1>🪴 Tableau de bord Teraka Platform</h1>
+        <h1> Vue d’ensemble du programme</h1>
         <p class="dashboard-subtitle">Vue d'ensemble du système de suivi agroforestier</p>
     </div>
 
@@ -29,21 +35,21 @@
 
         <!-- Utilisateurs -->
         <div class="stat-card users-card">
-            <div class="stat-icon">👥</div>
+            <div class="stat-icon" aria-hidden="true"><i class="fas fa-users"></i></div>
             <div class="stat-content">
                 <h3>{{ total_users }}</h3>
-                <p>Utilisateurs totaux</p>
+                <p>Comptes utilisateurs</p>
                 <div class="stat-details">
                     <span class="active">{{ active_users }} actifs</span>
-                    <span class="staff">{{ staff_users }} staff</span>
-                    <span class="superuser">{{ superuser_count }} superuser</span>
+                    <span class="staff">{{ staff_users }} membres de l’équipe</span>
+                    <span class="superuser">{{ superuser_count }} administrateurs</span>
                 </div>
             </div>
         </div>
 
         <!-- Données géographiques -->
         <div class="stat-card data-card">
-            <div class="stat-icon">🌍</div>
+            <div class="stat-icon" aria-hidden="true"><i class="fas fa-map-marked-alt"></i></div>
             <div class="stat-content">
                 <h3>{{ communes_count }}</h3>
                 <p>Communes</p>
@@ -58,8 +64,8 @@
     </div>
 
     <section class="map-section">
-        <div class="section-heading">
-        
+        <div class="section-heading"><h2>Le programme sur le territoire</h2>
+
             <div class="map-summary">
                 <span>{{ map_communes_count }} communes</span>
                 <span>{{ map_pg_count }} PG</span>
@@ -68,7 +74,7 @@
         </div>
         <div class="map-layout">
             <div class="map-leaflet-wrap">
-                <div id="teraka-leaflet-map" class="leaflet-map"></div>
+                <div id="teraka-leaflet-map" class="leaflet-map" role="region" aria-label="Carte des communes, groupes producteurs et bosquets"></div>
             </div>
             <aside class="map-panel">
                 <h3>Couches</h3>
@@ -85,7 +91,7 @@
 
     <!-- Section RBAC -->
     <div class="rbac-section">
-        <h2>🔐 Répartition des rôles RBAC</h2>
+        <h2> Répartition des accès</h2>
         <div class="rbac-grid">
             {% for stat in rbac_stats %}
             <div class="rbac-role-card">
@@ -101,16 +107,18 @@
                     {% if stat.role_code == 'Admin_L2' %}Lecture + Modification + Suppression{% endif %}
                 </div>
             </div>
+            {% empty %}
+            <p>Aucun rôle attribué pour le moment.</p>
             {% endfor %}
         </div>
     </div>
 
     <!-- Actions rapides -->
     <div class="quick-actions">
-        <h2>⚡ Actions rapides</h2>
+        <h2> Actions rapides</h2>
         <div class="actions-grid">
             <a href="{% url 'admin:core_userrole_changelist' %}" class="action-card">
-                <div class="action-icon">👤</div>
+                <div class="action-icon" aria-hidden="true"><i class="fas fa-user-shield"></i></div>
                 <div class="action-content">
                     <h4>Gérer les rôles</h4>
                     <p>Assigner/modifier les rôles des utilisateurs</p>
@@ -118,7 +126,7 @@
             </a>
 
             <a href="{% url 'rbac_import' %}" class="action-card">
-                <div class="action-icon">🔒</div>
+                <div class="action-icon" aria-hidden="true"><i class="fas fa-file-import"></i></div>
                 <div class="action-content">
                     <h4>Importer RBAC</h4>
                     <p>Appliquer la matrice de sécurité depuis CSV</p>
@@ -126,7 +134,7 @@
             </a>
 
             <a href="{% url 'admin:core_users_changelist' %}" class="action-card">
-                <div class="action-icon">👥</div>
+                <div class="action-icon" aria-hidden="true"><i class="fas fa-users"></i></div>
                 <div class="action-content">
                     <h4>Gérer utilisateurs</h4>
                     <p>Créer/modifier les comptes utilisateur</p>
@@ -134,7 +142,7 @@
             </a>
 
             <a href="{% url 'admin:core_bosquetbaseline_changelist' %}" class="action-card">
-                <div class="action-icon">🌳</div>
+                <div class="action-icon" aria-hidden="true"><i class="fas fa-tree"></i></div>
                 <div class="action-content">
                     <h4>Données terrain</h4>
                     <p>Consulter les données de suivi</p>
@@ -142,15 +150,15 @@
             </a>
 
             <a href="{% url 'audit_log' %}" class="action-card">
-                <div class="action-icon">🔎</div>
+                <div class="action-icon" aria-hidden="true"><i class="fas fa-history"></i></div>
                 <div class="action-content">
-                    <h4>Audit log</h4>
+                    <h4>Journal d’audit</h4>
                     <p>Contrôler les modifications et l'intégrité des traces</p>
                 </div>
             </a>
 
             <a href="{% url 'test_api_page' %}" class="action-card">
-                <div class="action-icon">🧪</div>
+                <div class="action-icon" aria-hidden="true"><i class="fas fa-stethoscope"></i></div>
                 <div class="action-content">
                     <h4>Diagnostic API</h4>
                     <p>Tester le login, PostgREST et les endpoints de gestion</p>
@@ -159,382 +167,16 @@
         </div>
     </div>
 
-    <!-- Informations système -->
-    <div class="system-info">
-        <h2>ℹ️ Informations système</h2>
+    <section class="system-info" aria-labelledby="system-title">
+        <h2 id="system-title">Vérifier la plateforme</h2>
         <div class="info-grid">
-            <div class="info-card">
-                <h4>API Status</h4>
-                <p>Django: ✅ Actif</p>
-                <p>PostgREST: 🔄 Vérifier</p>
-                <p>JWT: ✅ Configuré</p>
-            </div>
-
-            <div class="info-card">
-                <h4>Dernière activité</h4>
-                <p>Import RBAC: Aujourd'hui</p>
-                <p>Connexions: Actives</p>
-                <p>Base de données: PostgreSQL 17</p>
-            </div>
+            <div class="info-card"><h4>État des services</h4><p>Consultez les contrôles disponibles pour connaître l’état actuel de la plateforme.</p><a href="{% url 'api_system_health' %}">Consulter l’état des services</a></div>
+            <div class="info-card"><h4>Historique des données</h4><p>Retrouvez les opérations enregistrées dans le journal d’audit.</p><a href="{% url 'audit_log' %}">Consulter les modifications</a></div>
         </div>
-    </div>
+    </section>
 
 </div>
 
-<style>
-.dashboard-container {
-    max-width: 1200px;
-    margin: 0 auto;
-    padding: 20px;
-}
-
-.dashboard-header {
-    text-align: center;
-    margin-bottom: 30px;
-}
-
-.dashboard-header h1 {
-    color: #2c3e50;
-    font-size: 2.5em;
-    margin-bottom: 10px;
-}
-
-.dashboard-subtitle {
-    color: #7f8c8d;
-    font-size: 1.1em;
-}
-
-/* Grille de statistiques */
-.stats-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-    gap: 20px;
-    margin-bottom: 40px;
-}
-
-.stat-card {
-    background: white;
-    border-radius: 10px;
-    padding: 25px;
-    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
-    display: flex;
-    align-items: center;
-    transition: transform 0.2s;
-}
-
-.stat-card:hover {
-    transform: translateY(-2px);
-}
-
-.stat-icon {
-    font-size: 3em;
-    margin-right: 20px;
-}
-
-.stat-content h3 {
-    font-size: 2.5em;
-    margin: 0;
-    color: #2c3e50;
-}
-
-.stat-content p {
-    margin: 5px 0;
-    color: #7f8c8d;
-    font-weight: 500;
-}
-
-.stat-details {
-    display: flex;
-    gap: 15px;
-    margin-top: 10px;
-}
-
-.stat-details span {
-    font-size: 0.9em;
-    padding: 3px 8px;
-    border-radius: 15px;
-    color: white;
-}
-
-.stat-details .active { background: #27ae60; }
-.stat-details .staff { background: #3498db; }
-.stat-details .superuser { background: #e74c3c; }
-
-/* Interface cartographique */
-.map-section {
-    margin-bottom: 40px;
-}
-
-.section-heading {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 16px;
-    margin-bottom: 14px;
-}
-
-.section-heading h2 {
-    color: #2c3e50;
-    margin: 0;
-}
-
-.map-summary {
-    display: flex;
-    gap: 8px;
-    flex-wrap: wrap;
-}
-
-.map-summary span {
-    background: #eef6f0;
-    border: 1px solid #cfe4d6;
-    border-radius: 999px;
-    color: #1f6845;
-    font-size: 0.86em;
-    font-weight: 700;
-    padding: 5px 10px;
-}
-
-.map-layout {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) 230px;
-    gap: 18px;
-}
-
-.map-leaflet-wrap,
-.map-panel {
-    background: white;
-    border-radius: 10px;
-    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
-}
-
-.map-leaflet-wrap {
-    position: relative;
-    overflow: hidden;
-    min-height: 360px;
-}
-
-.leaflet-map {
-    width: 100%;
-    height: 560px;
-    min-height: 360px;
-}
-
-.map-panel {
-    padding: 18px;
-}
-
-.map-panel h3 {
-    margin: 0 0 12px;
-    color: #2c3e50;
-}
-
-.map-panel label,
-.map-legend span {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    margin: 10px 0;
-    color: #405161;
-    font-weight: 600;
-}
-
-.map-legend {
-    border-top: 1px solid #e6edf4;
-    margin-top: 16px;
-    padding-top: 10px;
-}
-
-.legend-swatch,
-.legend-dot {
-    display: inline-block;
-    flex: 0 0 auto;
-}
-
-.legend-swatch {
-    width: 18px;
-    height: 12px;
-    background: #dceee3;
-    border: 2px solid #30835b;
-}
-
-.legend-dot {
-    width: 11px;
-    height: 11px;
-    border-radius: 50%;
-}
-
-.legend-dot.pg { background: #1d63ad; }
-.legend-dot.bosquet { background: #d8911f; }
-
-.map-note {
-    border-top: 1px solid #e6edf4;
-    color: #64748b;
-    font-size: 0.88em;
-    line-height: 1.45;
-    margin: 14px 0 0;
-    padding-top: 12px;
-}
-
-.map-error {
-    background: rgba(155, 44, 44, 0.92);
-    border-radius: 6px;
-    color: white;
-    font-size: 12px;
-    max-width: 320px;
-    padding: 8px 10px;
-    white-space: pre-line;
-}
-
-/* Section RBAC */
-.rbac-section {
-    margin-bottom: 40px;
-}
-
-.rbac-section h2 {
-    color: #2c3e50;
-    margin-bottom: 20px;
-}
-
-.rbac-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-    gap: 15px;
-}
-
-.rbac-role-card {
-    background: white;
-    border-radius: 8px;
-    padding: 20px;
-    text-align: center;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
-    border-left: 4px solid #3498db;
-}
-
-.role-name {
-    font-weight: bold;
-    color: #2c3e50;
-    margin-bottom: 10px;
-}
-
-.role-count {
-    font-size: 2em;
-    color: #3498db;
-    margin-bottom: 5px;
-}
-
-.role-description {
-    font-size: 0.9em;
-    color: #7f8c8d;
-}
-
-/* Actions rapides */
-.quick-actions {
-    margin-bottom: 40px;
-}
-
-.quick-actions h2 {
-    color: #2c3e50;
-    margin-bottom: 20px;
-}
-
-.actions-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-    gap: 20px;
-}
-
-.action-card {
-    background: white;
-    border-radius: 10px;
-    padding: 20px;
-    text-decoration: none;
-    color: inherit;
-    display: flex;
-    align-items: center;
-    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
-    transition: all 0.2s;
-}
-
-.action-card:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 4px 20px rgba(0,0,0,0.15);
-}
-
-.action-icon {
-    font-size: 2.5em;
-    margin-right: 15px;
-}
-
-.action-content h4 {
-    margin: 0 0 5px 0;
-    color: #2c3e50;
-}
-
-.action-content p {
-    margin: 0;
-    color: #7f8c8d;
-    font-size: 0.9em;
-}
-
-/* Informations système */
-.system-info {
-    margin-bottom: 40px;
-}
-
-.system-info h2 {
-    color: #2c3e50;
-    margin-bottom: 20px;
-}
-
-.info-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-    gap: 20px;
-}
-
-.info-card {
-    background: white;
-    border-radius: 10px;
-    padding: 20px;
-    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
-}
-
-.info-card h4 {
-    color: #2c3e50;
-    margin-bottom: 15px;
-}
-
-.info-card p {
-    margin: 5px 0;
-    color: #555;
-}
-
-/* Responsive */
-@media (max-width: 768px) {
-    .dashboard-container {
-        padding: 10px;
-    }
-
-    .stats-grid, .actions-grid, .rbac-grid, .info-grid, .map-layout {
-        grid-template-columns: 1fr;
-    }
-
-    .section-heading {
-        align-items: flex-start;
-        flex-direction: column;
-    }
-
-    .stat-card, .action-card {
-        flex-direction: column;
-        text-align: center;
-    }
-
-    .stat-icon, .action-icon {
-        margin-right: 0;
-        margin-bottom: 10px;
-    }
-}
-</style>
 <script type="text/plain" data-disabled="legacy-canvas-map">
 (function () {
     const dataElement = document.getElementById('teraka-map-data');

@@ -1,0 +1,44 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#153f35">
+    <title>{% block title %}Teraka — Suivi agroforestier{% endblock %}</title>
+    <link rel="icon" type="image/png" href="{% static 'core/img/logo_teraka.png' %}">
+    <link rel="stylesheet" href="{% static 'core/css/teraka.css' %}">
+    <link rel="stylesheet" href="{% static 'core/css/public.css' %}">
+</head>
+<body class="tk-public">
+    <a class="tk-skip-link" href="#main-content">Aller au contenu</a>
+    <header class="site-header">
+        <div class="site-nav page-width">
+            <a href="{% url 'home' %}" class="brand" aria-label="Teraka, accueil">
+                <img src="{% static 'core/img/logo_teraka.png' %}" width="42" height="42" alt="">
+                <span>TERAKA<small>Suivi agroforestier</small></span>
+            </a>
+            <nav aria-label="Navigation principale">
+                <a href="{% url 'home' %}" {% if request.resolver_match.url_name == 'home' %}aria-current="page"{% endif %}>Accueil</a>
+                {% if user.is_authenticated %}
+                    <a href="{% url 'profile' %}" {% if request.resolver_match.url_name == 'profile' %}aria-current="page"{% endif %}>Mon espace</a>
+                    {% if user.is_staff or user.is_superuser %}<a href="{% url 'admin:index' %}">Administration</a>{% endif %}
+                    <a href="{% url 'logout' %}" class="nav-secondary">Déconnexion</a>
+                {% else %}
+                    <a href="https://www.teraka.org/" target="_blank" rel="noopener noreferrer" class="nav-secondary">Le programme</a>
+                    <a href="{% url 'admin:login' %}" class="button primary">Se connecter</a>
+                {% endif %}
+            </nav>
+        </div>
+    </header>
+    <main id="main-content" tabindex="-1">{% block content %}{% endblock %}</main>
+    <footer class="site-footer">
+        <div class="page-width footer-grid">
+            <div><a href="{% url 'home' %}" class="footer-brand">TERAKA</a><p>Les données du terrain au service des communautés et des paysages.</p></div>
+            <div><h2>Le programme</h2><a href="https://www.teraka.org/" target="_blank" rel="noopener noreferrer">Site officiel</a><a href="https://www.instagram.com/teraka_mada/" target="_blank" rel="noopener noreferrer">Instagram</a><a href="https://www.linkedin.com/company/teraka/" target="_blank" rel="noopener noreferrer">LinkedIn</a></div>
+            <div><h2>Nous contacter</h2><a href="mailto:info@iteraka.com">info@iteraka.com</a><a href="tel:+261321595192">+261 32 15 951 92</a><p>212 Route Circulaire Ambanidia<br>Antananarivo 101, Madagascar</p></div>
+        </div>
+        <div class="page-width footer-bottom"><span>© {% now "Y" %} Teraka</span><span>Plateforme de gestion des données du programme</span></div>
+    </footer>
+</body>
+</html>

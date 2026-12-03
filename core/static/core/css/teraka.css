@@ -1,0 +1,38 @@
+/* Teraka's shared visual language: public pages and Jazzmin administration. */
+:root {
+    --tk-forest: #153f35;
+    --tk-brand: #20694f;
+    --tk-sage: #dce9df;
+    --tk-canvas: #f4f7f4;
+    --tk-amber: #e9b45d;
+    --tk-ink: #182c27;
+    --tk-muted: #51675e;
+    --tk-line: #d6e1d9;
+    --tk-white: #fff;
+    --tk-danger: #a13539;
+    --tk-radius: 16px;
+    --tk-shadow: 0 12px 36px rgb(21 63 53 / 6%);
+    --tk-font: Aptos, "Segoe UI", sans-serif;
+    --tk-heading-font: "Trebuchet MS", Aptos, sans-serif;
+}
+
+.tk-skip-link {
+    position: fixed;
+    z-index: 10000;
+    left: 16px;
+    top: -100px;
+    padding: 12px 18px;
+    color: #fff;
+    background: var(--tk-forest);
+    border-radius: 8px;
+}
+.tk-skip-link:focus { top: 12px; }
+
+@media (prefers-reduced-motion: reduce) {
+    html:focus-within { scroll-behavior: auto; }
+    .tk-public *, .tk-management *, .tk-dashboard * {
+        animation: none !important;
+        transition: none !important;
+        scroll-behavior: auto !important;
+    }
+}

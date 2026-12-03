@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 460">
+  <defs>
+    <clipPath id="land"><rect width="360" height="260" rx="18"/></clipPath>
+    <g id="tree">
+      <ellipse cy="1" rx="12" ry="4" fill="#153f35" opacity=".15"/>
+      <path d="M-1.5 1h3l-.5-22h-2z" fill="#805d3b"/>
+      <path d="M0-38C-9-37-13-29-11-24c-8 7-3 19 5 19h12c9-2 12-12 7-18C15-32 7-40 0-38Z" fill="#20694f"/>
+      <path d="M-1-35c-8 2-11 10-7 16 2-5 6-7 10-8 4-2 5-5 2-8Z" fill="#4f8964"/>
+    </g>
+    <g id="sapling">
+      <ellipse cy="1" rx="8" ry="3" fill="#153f35" opacity=".13"/>
+      <path d="M-1 1h2v-15h-2z" fill="#805d3b"/>
+      <path d="M0-28c-8 0-13 8-10 14-4 7 2 12 10 12s14-5 10-12C13-20 8-28 0-28Z" fill="#678c56"/>
+      <path d="M-1-25c-5 0-9 5-8 9 5 0 10-3 11-7Z" fill="#94ad75"/>
+    </g>
+  </defs>
+  <rect width="640" height="460" rx="28" fill="#e7efe8"/>
+  <g fill="none" stroke="#c7d9c9" stroke-width="1.2">
+    <path d="M-28 147C53 143 44 58 124 57s81-60 158-52M-25 164C69 160 55 77 132 75s83-60 162-52M-24 181C81 180 69 97 143 94s84-59 162-52"/>
+    <path d="M408 454c42-49 86-21 124-57s64-31 111-18M382 459c55-70 105-34 143-75s70-37 122-21M358 463c67-90 117-48 160-92s79-42 134-22"/>
+  </g>
+  <ellipse cx="326" cy="316" rx="219" ry="62" fill="#153f35" opacity=".06"/>
+  <path d="M78 255 350 99q8-5 16 0l192 111q11 7 0 14L294 377q-14 8-28 0L78 269Z" fill="#b3c5ab"/>
+  <g transform="matrix(.8 -.46 .8 .46 70 250)">
+    <g clip-path="url(#land)">
+      <rect width="360" height="260" fill="#dce7c8"/>
+      <path d="M0 0h169v112H0Z" fill="#b3c991"/>
+      <path d="M0 132h161v128H0Z" fill="#20694f"/>
+      <path d="M181 132h179v128H181Z" fill="#e6c888"/>
+      <g fill="none" stroke="#8fae77" stroke-width="3" opacity=".72"><path d="M12 17h143M12 34h143M12 51h143M12 68h143M12 85h143M12 102h143"/></g>
+      <g fill="none" stroke="#c59b55" stroke-width="2.5" opacity=".75"><path d="M196 145c56 21 89 23 154 4M194 165c57 21 94 22 157 4M194 185c58 21 96 22 157 4M194 205c58 21 96 22 157 4M194 225c58 21 96 22 157 4M194 245c58 21 96 22 157 4"/></g>
+      <g fill="none" stroke="#88a17b" stroke-width="1.5" opacity=".34"><path d="M-25 176c57-35 109 5 183-25M-25 193c57-35 109 5 183-25M-25 210c57-35 109 5 183-25M-25 227c57-35 109 5 183-25M-25 244c57-35 109 5 183-25"/></g>
+      <path d="M174-8c-9 49 8 77 0 119s-11 91-2 158" fill="none" stroke="#b9c8aa" stroke-width="15"/>
+      <path d="M174-8c-9 49 8 77 0 119s-11 91-2 158M-9 123c81-8 103 6 181-1s125-4 197-1" fill="none" stroke="#f7f2dd" stroke-width="10"/>
+      <path d="M0 260c31-20 44-35 49-58s26-34 38-61" fill="none" stroke="#80aaa0" stroke-width="8"/>
+      <path d="M0 260c31-20 44-35 49-58s26-34 38-61" fill="none" stroke="#bed9cc" stroke-width="4"/>
+      <rect x="1" y="1" width="358" height="258" rx="17" fill="none" stroke="#fff" stroke-opacity=".65" stroke-width="2"/>
+    </g>
+  </g>
+  <g>
+    <use href="#sapling" transform="translate(354 119) scale(.76)"/><use href="#sapling" transform="translate(326 135) scale(.8)"/>
+    <use href="#sapling" transform="translate(382 135) scale(.82)"/><use href="#sapling" transform="translate(298 151) scale(.78)"/>
+    <use href="#sapling" transform="translate(354 151) scale(.86)"/><use href="#sapling" transform="translate(410 151) scale(.79)"/>
+    <use href="#sapling" transform="translate(270 167) scale(.85)"/><use href="#sapling" transform="translate(326 167) scale(.82)"/>
+    <use href="#sapling" transform="translate(382 167) scale(.88)"/><use href="#sapling" transform="translate(298 183) scale(.85)"/>
+    <use href="#sapling" transform="translate(354 183) scale(.8)"/><use href="#sapling" transform="translate(326 199) scale(.87)"/>
+    <use href="#tree" transform="translate(229 282) scale(.82)"/><use href="#tree" transform="translate(259 279) scale(.95)"/>
+    <use href="#tree" transform="translate(285 294) scale(.88)"/><use href="#tree" transform="translate(247 305) scale(1.02)"/>
+    <use href="#tree" transform="translate(309 309) scale(.86)"/><use href="#tree" transform="translate(278 325) scale(1.08)"/>
+    <use href="#tree" transform="translate(330 330) scale(.93)"/><use href="#tree" transform="translate(303 347) scale(.97)"/>
+  </g>
+  <g fill="#e9b45d"><circle cx="173" cy="137" r="4"/><circle cx="505" cy="308" r="3"/></g>
+  <path d="M473 101v12m-6-6h12M134 329v8m-4-4h8" stroke="#7b9a82" stroke-width="1.5" stroke-linecap="round"/>
+</svg>
