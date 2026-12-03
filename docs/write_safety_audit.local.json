@@ -1,0 +1,2512 @@
+{
+  "database": {
+    "name": "teraka",
+    "role": "postgres",
+    "isolation": "read committed",
+    "schema": "public"
+  },
+  "tables": [
+    {
+      "name": "Cluster",
+      "row_security": false,
+      "primary_key": true
+    },
+    {
+      "name": "RapportCluster",
+      "row_security": false,
+      "primary_key": true
+    },
+    {
+      "name": "RapportClusterPg",
+      "row_security": false,
+      "primary_key": true
+    },
+    {
+      "name": "answer_bien_fait_agroforesterie_membre_suivi",
+      "row_security": false,
+      "primary_key": true
+    },
+    {
+      "name": "answer_cobenefice_arbre_bosquet_baseline",
+      "row_security": false,
+      "primary_key": true
+    },
+    {
+      "name": "answer_cobenefice_arbre_bosquet_suivi",
+      "row_security": false,
+      "primary_key": true
+    },
+    {
+      "name": "answer_cobenefice_arbre_membre_suivi",
+      "row_security": false,
+      "primary_key": true
+    },
+    {
+      "name": "answer_demarche_autorisation_bosquet_baseline",
+      "row_security": false,
+      "primary_key": true
+    },
+    {
+      "name": "answer_demarche_autorisation_bosquet_suivi",
+      "row_security": false,
+      "primary_key": true
+    },
+    {
+      "name": "answer_invasif_bosquet_baseline",
+      "row_security": false,
+      "primary_key": true
+    },
+    {
+      "name": "answer_invasif_bosquet_suivi",
+      "row_security": false,
+      "primary_key": true
+    },
+    {
+      "name": "answer_lutte_invasif_bosquet_baseline",
+      "row_security": false,
+      "primary_key": true
+    },
+    {
+      "name": "answer_lutte_invasif_bosquet_suivi",
+      "row_security": false,
+      "primary_key": true
+    },
+    {
+      "name": "answer_lutte_nuisible_bosquet_baseline",
+      "row_security": false,
+      "primary_key": true
+    },
+    {
+      "name": "answer_lutte_nuisible_bosquet_suivi",
+      "row_security": false,
+      "primary_key": true
+    },
+    {
+      "name": "answer_nuisible_bosquet_baseline",
+      "row_security": false,
+      "primary_key": true
+    },
+    {
+      "name": "answer_nuisible_bosquet_suivi",
+      "row_security": false,
+      "primary_key": true
+    },
+    {
+      "name": "answer_produit_arbre_bosquet_baseline",
+      "row_security": false,
+      "primary_key": true
+    },
+    {
+      "name": "answer_produit_arbre_bosquet_suivi",
+      "row_security": false,
+      "primary_key": true
+    },
+    {
+      "name": "answer_produit_arbre_membre_suivi",
+      "row_security": false,
+      "primary_key": true
+    },
+    {
+      "name": "answer_sol_actuel_bosquet_baseline",
+      "row_security": false,
+      "primary_key": true
+    },
+    {
+      "name": "answer_sol_actuel_bosquet_suivi",
+      "row_security": false,
+      "primary_key": true
+    },
+    {
+      "name": "answer_sourcing_graine_arbre_baseline",
+      "row_security": false,
+      "primary_key": true
+    },
+    {
+      "name": "answer_sourcing_graine_arbre_suivi",
+      "row_security": false,
+      "primary_key": true
+    },
+    {
+      "name": "answer_sourcing_plant_arbre_baseline",
+      "row_security": false,
+      "primary_key": true
+    },
+    {
+      "name": "answer_sourcing_plant_arbre_suivi",
+      "row_security": false,
+      "primary_key": true
+    },
+    {
+      "name": "answer_usufruiter_bosquet_baseline",
+      "row_security": false,
+      "primary_key": true
+    },
+    {
+      "name": "answer_usufruitier_bosquet_suivi",
+      "row_security": false,
+      "primary_key": true
+    },
+    {
+      "name": "answer_utilisation_arbre_bosquet_baseline",
+      "row_security": false,
+      "primary_key": true
+    },
+    {
+      "name": "answer_utilisation_arbre_bosquet_suivi",
+      "row_security": false,
+      "primary_key": true
+    },
+    {
+      "name": "arbre_baseline",
+      "row_security": false,
+      "primary_key": true
+    },
+    {
+      "name": "arbre_gps",
+      "row_security": false,
+      "primary_key": true
+    },
+    {
+      "name": "arbre_suivi",
+      "row_security": false,
+      "primary_key": true
+    },
+    {
+      "name": "audit_log",
+      "row_security": false,
+      "primary_key": true
+    },
+    {
+      "name": "auth_group",
+      "row_security": false,
+      "primary_key": true
+    },
+    {
+      "name": "auth_group_permissions",
+      "row_security": false,
+      "primary_key": true
+    },
+    {
+      "name": "auth_permission",
+      "row_security": false,
+      "primary_key": true
+    },
+    {
+      "name": "bien_fait_agroforesteries",
+      "row_security": false,
+      "primary_key": true
+    },
+    {
+      "name": "bosquet_baseline",
+      "row_security": false,
+      "primary_key": true
+    },
+    {
+      "name": "bosquet_evenement",
+      "row_security": false,
+      "primary_key": true
+    },
+    {
+      "name": "bosquet_evenement_document",
+      "row_security": false,
+      "primary_key": true
+    },
+    {
+      "name": "bosquet_geom_historique",
+      "row_security": false,
+      "primary_key": true
+    },
+    {
+      "name": "bosquet_gps",
+      "row_security": false,
+      "primary_key": true
+    },
+    {
+      "name": "bosquet_photo_document",
+      "row_security": false,
+      "primary_key": true
+    },
+    {
+      "name": "bosquet_suivi",
+      "row_security": false,
+      "primary_key": true
+    },
+    {
+      "name": "cobenefice_arbres",
+      "row_security": false,
+      "primary_key": true
+    },
+    {
+      "name": "communes",
+      "row_security": false,
+      "primary_key": true
+    },
+    {
+      "name": "core_fieldmapping",
+      "row_security": false,
+      "primary_key": true
+    },
+    {
+      "name": "core_role",
+      "row_security": false,
+      "primary_key": true
+    },
+    {
+      "name": "core_userrole",
+      "row_security": false,
+      "primary_key": true
+    },
+    {
+      "name": "demarche_autorisations",
+      "row_security": false,
+      "primary_key": true
+    },
+    {
+      "name": "django_admin_log",
+      "row_security": false,
+      "primary_key": true
+    },
+    {
+      "name": "django_content_type",
+      "row_security": false,
+      "primary_key": true
+    },
+    {
+      "name": "django_migrations",
+      "row_security": false,
+      "primary_key": true
+    },
+    {
+      "name": "django_session",
+      "row_security": false,
+      "primary_key": true
+    },
+    {
+      "name": "especes_arbres",
+      "row_security": false,
+      "primary_key": true
+    },
+    {
+      "name": "foncier_coutumiers",
+      "row_security": false,
+      "primary_key": true
+    },
+    {
+      "name": "foncier_legals",
+      "row_security": false,
+      "primary_key": true
+    },
+    {
+      "name": "formations",
+      "row_security": false,
+      "primary_key": true
+    },
+    {
+      "name": "invasifs",
+      "row_security": false,
+      "primary_key": true
+    },
+    {
+      "name": "lutte_invasifs",
+      "row_security": false,
+      "primary_key": true
+    },
+    {
+      "name": "lutte_nuisibles",
+      "row_security": false,
+      "primary_key": true
+    },
+    {
+      "name": "membre",
+      "row_security": false,
+      "primary_key": true
+    },
+    {
+      "name": "membre_inscrit",
+      "row_security": false,
+      "primary_key": true
+    },
+    {
+      "name": "membre_suivi",
+      "row_security": false,
+      "primary_key": true
+    },
+    {
+      "name": "nuisibles",
+      "row_security": false,
+      "primary_key": true
+    },
+    {
+      "name": "paiement_membre",
+      "row_security": false,
+      "primary_key": true
+    },
+    {
+      "name": "paiement_pg",
+      "row_security": false,
+      "primary_key": true
+    },
+    {
+      "name": "paiement_pg_historique",
+      "row_security": false,
+      "primary_key": true
+    },
+    {
+      "name": "pg_document",
+      "row_security": false,
+      "primary_key": true
+    },
+    {
+      "name": "pg_gps",
+      "row_security": false,
+      "primary_key": true
+    },
+    {
+      "name": "pg_infos",
+      "row_security": false,
+      "primary_key": true
+    },
+    {
+      "name": "pg_membre_evenement",
+      "row_security": false,
+      "primary_key": true
+    },
+    {
+      "name": "pg_nouveau_membre",
+      "row_security": false,
+      "primary_key": true
+    },
+    {
+      "name": "pg_photo",
+      "row_security": false,
+      "primary_key": true
+    },
+    {
+      "name": "pg_photo_document",
+      "row_security": false,
+      "primary_key": true
+    },
+    {
+      "name": "pg_photo_membre_evenement",
+      "row_security": false,
+      "primary_key": true
+    },
+    {
+      "name": "pg_statut_historique",
+      "row_security": false,
+      "primary_key": true
+    },
+    {
+      "name": "pg_suivi",
+      "row_security": false,
+      "primary_key": true
+    },
+    {
+      "name": "pg_suivi_admin",
+      "row_security": false,
+      "primary_key": true
+    },
+    {
+      "name": "photo_autorisation_bosquet",
+      "row_security": false,
+      "primary_key": true
+    },
+    {
+      "name": "photo_autorisation_bosquet_suivi",
+      "row_security": false,
+      "primary_key": true
+    },
+    {
+      "name": "photo_autre_espece_arbre_baseline",
+      "row_security": false,
+      "primary_key": true
+    },
+    {
+      "name": "photo_autre_espece_arbre_suivi",
+      "row_security": false,
+      "primary_key": true
+    },
+    {
+      "name": "photo_bosquet",
+      "row_security": false,
+      "primary_key": true
+    },
+    {
+      "name": "photo_bosquet_suivi",
+      "row_security": false,
+      "primary_key": true
+    },
+    {
+      "name": "photo_liste_rouge_arbre_baseline",
+      "row_security": false,
+      "primary_key": true
+    },
+    {
+      "name": "photo_liste_rouge_arbre_suivi",
+      "row_security": false,
+      "primary_key": true
+    },
+    {
+      "name": "photo_pepiniere",
+      "row_security": false,
+      "primary_key": true
+    },
+    {
+      "name": "photo_pepiniere_suivi",
+      "row_security": false,
+      "primary_key": true
+    },
+    {
+      "name": "produits_arbres",
+      "row_security": false,
+      "primary_key": true
+    },
+    {
+      "name": "sol_couleurs",
+      "row_security": false,
+      "primary_key": true
+    },
+    {
+      "name": "sol_types",
+      "row_security": false,
+      "primary_key": true
+    },
+    {
+      "name": "sourcing_graines",
+      "row_security": false,
+      "primary_key": true
+    },
+    {
+      "name": "sourcing_plants",
+      "row_security": false,
+      "primary_key": true
+    },
+    {
+      "name": "spatial_ref_sys",
+      "row_security": false,
+      "primary_key": true
+    },
+    {
+      "name": "test_audit_table",
+      "row_security": false,
+      "primary_key": true
+    },
+    {
+      "name": "topographies",
+      "row_security": false,
+      "primary_key": true
+    },
+    {
+      "name": "type_doc_foncier",
+      "row_security": false,
+      "primary_key": true
+    },
+    {
+      "name": "users",
+      "row_security": false,
+      "primary_key": true
+    },
+    {
+      "name": "usufruitiers",
+      "row_security": false,
+      "primary_key": true
+    },
+    {
+      "name": "utilisation_arbres",
+      "row_security": false,
+      "primary_key": true
+    },
+    {
+      "name": "utilisation_sol_bosquets",
+      "row_security": false,
+      "primary_key": true
+    }
+  ],
+  "sequences": [
+    {
+      "table": "Cluster",
+      "column": "id",
+      "sequence": "public.\"Cluster_id_seq\"",
+      "increment": 1,
+      "cache": 1,
+      "cycle": false,
+      "extreme_id": null,
+      "last_value": 1,
+      "is_called": false,
+      "next_value_without_cache": 1,
+      "status": "ok_at_snapshot"
+    },
+    {
+      "table": "RapportCluster",
+      "column": "id",
+      "sequence": "public.\"RapportCluster_id_seq\"",
+      "increment": 1,
+      "cache": 1,
+      "cycle": false,
+      "extreme_id": null,
+      "last_value": 1,
+      "is_called": false,
+      "next_value_without_cache": 1,
+      "status": "ok_at_snapshot"
+    },
+    {
+      "table": "RapportClusterPg",
+      "column": "id",
+      "sequence": "public.\"RapportClusterPg_id_seq\"",
+      "increment": 1,
+      "cache": 1,
+      "cycle": false,
+      "extreme_id": null,
+      "last_value": 1,
+      "is_called": false,
+      "next_value_without_cache": 1,
+      "status": "ok_at_snapshot"
+    },
+    {
+      "table": "answer_bien_fait_agroforesterie_membre_suivi",
+      "column": "id",
+      "sequence": "public.answer_bien_fait_agroforesterie_membre_suivi_id_seq",
+      "increment": 1,
+      "cache": 1,
+      "cycle": false,
+      "extreme_id": null,
+      "last_value": 1,
+      "is_called": false,
+      "next_value_without_cache": 1,
+      "status": "ok_at_snapshot"
+    },
+    {
+      "table": "answer_cobenefice_arbre_bosquet_baseline",
+      "column": "id",
+      "sequence": "public.answer_cobenefice_arbre_bosquet_baseline_id_seq",
+      "increment": 1,
+      "cache": 1,
+      "cycle": false,
+      "extreme_id": null,
+      "last_value": 1,
+      "is_called": false,
+      "next_value_without_cache": 1,
+      "status": "ok_at_snapshot"
+    },
+    {
+      "table": "answer_cobenefice_arbre_bosquet_suivi",
+      "column": "id",
+      "sequence": "public.answer_cobenefice_arbre_bosquet_suivi_id_seq",
+      "increment": 1,
+      "cache": 1,
+      "cycle": false,
+      "extreme_id": null,
+      "last_value": 1,
+      "is_called": false,
+      "next_value_without_cache": 1,
+      "status": "ok_at_snapshot"
+    },
+    {
+      "table": "answer_cobenefice_arbre_membre_suivi",
+      "column": "id",
+      "sequence": "public.answer_cobenefice_arbre_membre_suivi_id_seq",
+      "increment": 1,
+      "cache": 1,
+      "cycle": false,
+      "extreme_id": null,
+      "last_value": 1,
+      "is_called": false,
+      "next_value_without_cache": 1,
+      "status": "ok_at_snapshot"
+    },
+    {
+      "table": "answer_demarche_autorisation_bosquet_baseline",
+      "column": "id",
+      "sequence": "public.answer_demarche_autorisation_bosquet_baseline_id_seq",
+      "increment": 1,
+      "cache": 1,
+      "cycle": false,
+      "extreme_id": null,
+      "last_value": 1,
+      "is_called": false,
+      "next_value_without_cache": 1,
+      "status": "ok_at_snapshot"
+    },
+    {
+      "table": "answer_demarche_autorisation_bosquet_suivi",
+      "column": "id",
+      "sequence": "public.answer_demarche_autorisation_bosquet_suivi_id_seq",
+      "increment": 1,
+      "cache": 1,
+      "cycle": false,
+      "extreme_id": null,
+      "last_value": 1,
+      "is_called": false,
+      "next_value_without_cache": 1,
+      "status": "ok_at_snapshot"
+    },
+    {
+      "table": "answer_invasif_bosquet_baseline",
+      "column": "id",
+      "sequence": "public.answer_invasif_bosquet_baseline_id_seq",
+      "increment": 1,
+      "cache": 1,
+      "cycle": false,
+      "extreme_id": null,
+      "last_value": 1,
+      "is_called": false,
+      "next_value_without_cache": 1,
+      "status": "ok_at_snapshot"
+    },
+    {
+      "table": "answer_invasif_bosquet_suivi",
+      "column": "id",
+      "sequence": "public.answer_invasif_bosquet_suivi_id_seq",
+      "increment": 1,
+      "cache": 1,
+      "cycle": false,
+      "extreme_id": null,
+      "last_value": 1,
+      "is_called": false,
+      "next_value_without_cache": 1,
+      "status": "ok_at_snapshot"
+    },
+    {
+      "table": "answer_lutte_invasif_bosquet_baseline",
+      "column": "id",
+      "sequence": "public.answer_lutte_invasif_bosquet_baseline_id_seq",
+      "increment": 1,
+      "cache": 1,
+      "cycle": false,
+      "extreme_id": null,
+      "last_value": 1,
+      "is_called": false,
+      "next_value_without_cache": 1,
+      "status": "ok_at_snapshot"
+    },
+    {
+      "table": "answer_lutte_invasif_bosquet_suivi",
+      "column": "id",
+      "sequence": "public.answer_lutte_invasif_bosquet_suivi_id_seq",
+      "increment": 1,
+      "cache": 1,
+      "cycle": false,
+      "extreme_id": null,
+      "last_value": 1,
+      "is_called": false,
+      "next_value_without_cache": 1,
+      "status": "ok_at_snapshot"
+    },
+    {
+      "table": "answer_lutte_nuisible_bosquet_baseline",
+      "column": "id",
+      "sequence": "public.answer_lutte_nuisible_bosquet_baseline_id_seq",
+      "increment": 1,
+      "cache": 1,
+      "cycle": false,
+      "extreme_id": null,
+      "last_value": 1,
+      "is_called": false,
+      "next_value_without_cache": 1,
+      "status": "ok_at_snapshot"
+    },
+    {
+      "table": "answer_lutte_nuisible_bosquet_suivi",
+      "column": "id",
+      "sequence": "public.answer_lutte_nuisible_bosquet_suivi_id_seq",
+      "increment": 1,
+      "cache": 1,
+      "cycle": false,
+      "extreme_id": null,
+      "last_value": 1,
+      "is_called": false,
+      "next_value_without_cache": 1,
+      "status": "ok_at_snapshot"
+    },
+    {
+      "table": "answer_nuisible_bosquet_baseline",
+      "column": "id",
+      "sequence": "public.answer_nuisible_bosquet_baseline_id_seq",
+      "increment": 1,
+      "cache": 1,
+      "cycle": false,
+      "extreme_id": null,
+      "last_value": 1,
+      "is_called": false,
+      "next_value_without_cache": 1,
+      "status": "ok_at_snapshot"
+    },
+    {
+      "table": "answer_nuisible_bosquet_suivi",
+      "column": "id",
+      "sequence": "public.answer_nuisible_bosquet_suivi_id_seq",
+      "increment": 1,
+      "cache": 1,
+      "cycle": false,
+      "extreme_id": null,
+      "last_value": 1,
+      "is_called": false,
+      "next_value_without_cache": 1,
+      "status": "ok_at_snapshot"
+    },
+    {
+      "table": "answer_produit_arbre_bosquet_baseline",
+      "column": "id",
+      "sequence": "public.answer_produit_arbre_bosquet_baseline_id_seq",
+      "increment": 1,
+      "cache": 1,
+      "cycle": false,
+      "extreme_id": null,
+      "last_value": 1,
+      "is_called": false,
+      "next_value_without_cache": 1,
+      "status": "ok_at_snapshot"
+    },
+    {
+      "table": "answer_produit_arbre_bosquet_suivi",
+      "column": "id",
+      "sequence": "public.answer_produit_arbre_bosquet_suivi_id_seq",
+      "increment": 1,
+      "cache": 1,
+      "cycle": false,
+      "extreme_id": null,
+      "last_value": 1,
+      "is_called": false,
+      "next_value_without_cache": 1,
+      "status": "ok_at_snapshot"
+    },
+    {
+      "table": "answer_produit_arbre_membre_suivi",
+      "column": "id",
+      "sequence": "public.answer_produit_arbre_membre_suivi_id_seq",
+      "increment": 1,
+      "cache": 1,
+      "cycle": false,
+      "extreme_id": null,
+      "last_value": 1,
+      "is_called": false,
+      "next_value_without_cache": 1,
+      "status": "ok_at_snapshot"
+    },
+    {
+      "table": "answer_sol_actuel_bosquet_baseline",
+      "column": "id",
+      "sequence": "public.answer_sol_actuel_bosquet_baseline_id_seq",
+      "increment": 1,
+      "cache": 1,
+      "cycle": false,
+      "extreme_id": null,
+      "last_value": 1,
+      "is_called": false,
+      "next_value_without_cache": 1,
+      "status": "ok_at_snapshot"
+    },
+    {
+      "table": "answer_sol_actuel_bosquet_suivi",
+      "column": "id",
+      "sequence": "public.answer_sol_actuel_bosquet_suivi_id_seq",
+      "increment": 1,
+      "cache": 1,
+      "cycle": false,
+      "extreme_id": null,
+      "last_value": 1,
+      "is_called": false,
+      "next_value_without_cache": 1,
+      "status": "ok_at_snapshot"
+    },
+    {
+      "table": "answer_sourcing_graine_arbre_baseline",
+      "column": "id",
+      "sequence": "public.answer_sourcing_graine_arbre_baseline_id_seq",
+      "increment": 1,
+      "cache": 1,
+      "cycle": false,
+      "extreme_id": null,
+      "last_value": 1,
+      "is_called": false,
+      "next_value_without_cache": 1,
+      "status": "ok_at_snapshot"
+    },
+    {
+      "table": "answer_sourcing_graine_arbre_suivi",
+      "column": "id",
+      "sequence": "public.answer_sourcing_graine_arbre_suivi_id_seq",
+      "increment": 1,
+      "cache": 1,
+      "cycle": false,
+      "extreme_id": null,
+      "last_value": 1,
+      "is_called": false,
+      "next_value_without_cache": 1,
+      "status": "ok_at_snapshot"
+    },
+    {
+      "table": "answer_sourcing_plant_arbre_baseline",
+      "column": "id",
+      "sequence": "public.answer_sourcing_plant_arbre_baseline_id_seq",
+      "increment": 1,
+      "cache": 1,
+      "cycle": false,
+      "extreme_id": null,
+      "last_value": 1,
+      "is_called": false,
+      "next_value_without_cache": 1,
+      "status": "ok_at_snapshot"
+    },
+    {
+      "table": "answer_sourcing_plant_arbre_suivi",
+      "column": "id",
+      "sequence": "public.answer_sourcing_plant_arbre_suivi_id_seq",
+      "increment": 1,
+      "cache": 1,
+      "cycle": false,
+      "extreme_id": null,
+      "last_value": 1,
+      "is_called": false,
+      "next_value_without_cache": 1,
+      "status": "ok_at_snapshot"
+    },
+    {
+      "table": "answer_usufruiter_bosquet_baseline",
+      "column": "id",
+      "sequence": "public.answer_usufruiter_bosquet_baseline_id_seq",
+      "increment": 1,
+      "cache": 1,
+      "cycle": false,
+      "extreme_id": null,
+      "last_value": 1,
+      "is_called": false,
+      "next_value_without_cache": 1,
+      "status": "ok_at_snapshot"
+    },
+    {
+      "table": "answer_usufruitier_bosquet_suivi",
+      "column": "id",
+      "sequence": "public.answer_usufruitier_bosquet_suivi_id_seq",
+      "increment": 1,
+      "cache": 1,
+      "cycle": false,
+      "extreme_id": null,
+      "last_value": 1,
+      "is_called": false,
+      "next_value_without_cache": 1,
+      "status": "ok_at_snapshot"
+    },
+    {
+      "table": "answer_utilisation_arbre_bosquet_baseline",
+      "column": "id",
+      "sequence": "public.answer_utilisation_arbre_bosquet_baseline_id_seq",
+      "increment": 1,
+      "cache": 1,
+      "cycle": false,
+      "extreme_id": null,
+      "last_value": 1,
+      "is_called": false,
+      "next_value_without_cache": 1,
+      "status": "ok_at_snapshot"
+    },
+    {
+      "table": "answer_utilisation_arbre_bosquet_suivi",
+      "column": "id",
+      "sequence": "public.answer_utilisation_arbre_bosquet_suivi_id_seq",
+      "increment": 1,
+      "cache": 1,
+      "cycle": false,
+      "extreme_id": null,
+      "last_value": 1,
+      "is_called": false,
+      "next_value_without_cache": 1,
+      "status": "ok_at_snapshot"
+    },
+    {
+      "table": "arbre_baseline",
+      "column": "id",
+      "sequence": "public.arbre_baseline_id_seq",
+      "increment": 1,
+      "cache": 1,
+      "cycle": false,
+      "extreme_id": null,
+      "last_value": 46019,
+      "is_called": true,
+      "next_value_without_cache": 46020,
+      "status": "ok_at_snapshot"
+    },
+    {
+      "table": "arbre_gps",
+      "column": "id",
+      "sequence": "public.arbre_gps_id_seq",
+      "increment": 1,
+      "cache": 1,
+      "cycle": false,
+      "extreme_id": null,
+      "last_value": 184,
+      "is_called": true,
+      "next_value_without_cache": 185,
+      "status": "ok_at_snapshot"
+    },
+    {
+      "table": "arbre_suivi",
+      "column": "id",
+      "sequence": "public.arbre_suivi_id_seq",
+      "increment": 1,
+      "cache": 1,
+      "cycle": false,
+      "extreme_id": null,
+      "last_value": 1,
+      "is_called": false,
+      "next_value_without_cache": 1,
+      "status": "ok_at_snapshot"
+    },
+    {
+      "table": "audit_log",
+      "column": "id",
+      "sequence": "public.audit_log_id_seq",
+      "increment": 1,
+      "cache": 1,
+      "cycle": false,
+      "extreme_id": 6154,
+      "last_value": 6154,
+      "is_called": true,
+      "next_value_without_cache": 6155,
+      "status": "ok_at_snapshot"
+    },
+    {
+      "table": "auth_group",
+      "column": "id",
+      "sequence": "public.auth_group_id_seq",
+      "increment": 1,
+      "cache": 1,
+      "cycle": false,
+      "extreme_id": 13,
+      "last_value": 13,
+      "is_called": true,
+      "next_value_without_cache": 14,
+      "status": "ok_at_snapshot"
+    },
+    {
+      "table": "auth_group_permissions",
+      "column": "id",
+      "sequence": "public.auth_group_permissions_id_seq",
+      "increment": 1,
+      "cache": 1,
+      "cycle": false,
+      "extreme_id": null,
+      "last_value": 1,
+      "is_called": false,
+      "next_value_without_cache": 1,
+      "status": "ok_at_snapshot"
+    },
+    {
+      "table": "auth_permission",
+      "column": "id",
+      "sequence": "public.auth_permission_id_seq",
+      "increment": 1,
+      "cache": 1,
+      "cycle": false,
+      "extreme_id": 396,
+      "last_value": 396,
+      "is_called": true,
+      "next_value_without_cache": 397,
+      "status": "ok_at_snapshot"
+    },
+    {
+      "table": "bien_fait_agroforesteries",
+      "column": "id",
+      "sequence": "public.bien_fait_agroforesteries_id_seq",
+      "increment": 1,
+      "cache": 1,
+      "cycle": false,
+      "extreme_id": null,
+      "last_value": 1,
+      "is_called": false,
+      "next_value_without_cache": 1,
+      "status": "ok_at_snapshot"
+    },
+    {
+      "table": "bosquet_baseline",
+      "column": "id",
+      "sequence": "public.bosquet_baseline_id_seq",
+      "increment": 1,
+      "cache": 1,
+      "cycle": false,
+      "extreme_id": null,
+      "last_value": 1,
+      "is_called": false,
+      "next_value_without_cache": 1,
+      "status": "ok_at_snapshot"
+    },
+    {
+      "table": "bosquet_evenement",
+      "column": "id",
+      "sequence": "public.bosquet_evenement_id_seq",
+      "increment": 1,
+      "cache": 1,
+      "cycle": false,
+      "extreme_id": null,
+      "last_value": 1,
+      "is_called": false,
+      "next_value_without_cache": 1,
+      "status": "ok_at_snapshot"
+    },
+    {
+      "table": "bosquet_evenement_document",
+      "column": "id",
+      "sequence": "public.bosquet_evenement_document_id_seq",
+      "increment": 1,
+      "cache": 1,
+      "cycle": false,
+      "extreme_id": null,
+      "last_value": 1,
+      "is_called": false,
+      "next_value_without_cache": 1,
+      "status": "ok_at_snapshot"
+    },
+    {
+      "table": "bosquet_geom_historique",
+      "column": "id",
+      "sequence": "public.bosquet_geom_historique_id_seq",
+      "increment": 1,
+      "cache": 1,
+      "cycle": false,
+      "extreme_id": null,
+      "last_value": 1,
+      "is_called": false,
+      "next_value_without_cache": 1,
+      "status": "ok_at_snapshot"
+    },
+    {
+      "table": "bosquet_gps",
+      "column": "id",
+      "sequence": "public.bosquet_gps_id_seq",
+      "increment": 1,
+      "cache": 1,
+      "cycle": false,
+      "extreme_id": null,
+      "last_value": 1,
+      "is_called": false,
+      "next_value_without_cache": 1,
+      "status": "ok_at_snapshot"
+    },
+    {
+      "table": "bosquet_photo_document",
+      "column": "id",
+      "sequence": "public.bosquet_photo_document_id_seq",
+      "increment": 1,
+      "cache": 1,
+      "cycle": false,
+      "extreme_id": null,
+      "last_value": 1,
+      "is_called": false,
+      "next_value_without_cache": 1,
+      "status": "ok_at_snapshot"
+    },
+    {
+      "table": "bosquet_suivi",
+      "column": "id",
+      "sequence": "public.bosquet_suivi_id_seq",
+      "increment": 1,
+      "cache": 1,
+      "cycle": false,
+      "extreme_id": null,
+      "last_value": 1,
+      "is_called": false,
+      "next_value_without_cache": 1,
+      "status": "ok_at_snapshot"
+    },
+    {
+      "table": "cobenefice_arbres",
+      "column": "id",
+      "sequence": "public.cobenefice_arbres_id_seq",
+      "increment": 1,
+      "cache": 1,
+      "cycle": false,
+      "extreme_id": null,
+      "last_value": 1,
+      "is_called": false,
+      "next_value_without_cache": 1,
+      "status": "ok_at_snapshot"
+    },
+    {
+      "table": "communes",
+      "column": "id",
+      "sequence": "public.communes_id_seq",
+      "increment": 1,
+      "cache": 1,
+      "cycle": false,
+      "extreme_id": 306,
+      "last_value": 316,
+      "is_called": true,
+      "next_value_without_cache": 317,
+      "status": "ok_at_snapshot"
+    },
+    {
+      "table": "core_fieldmapping",
+      "column": "id",
+      "sequence": "public.core_fieldmapping_id_seq",
+      "increment": 1,
+      "cache": 1,
+      "cycle": false,
+      "extreme_id": null,
+      "last_value": 1,
+      "is_called": false,
+      "next_value_without_cache": 1,
+      "status": "ok_at_snapshot"
+    },
+    {
+      "table": "core_role",
+      "column": "id",
+      "sequence": "public.core_role_id_seq",
+      "increment": 1,
+      "cache": 1,
+      "cycle": false,
+      "extreme_id": 13,
+      "last_value": 13,
+      "is_called": true,
+      "next_value_without_cache": 14,
+      "status": "ok_at_snapshot"
+    },
+    {
+      "table": "core_userrole",
+      "column": "id",
+      "sequence": "public.core_userrole_id_seq",
+      "increment": 1,
+      "cache": 1,
+      "cycle": false,
+      "extreme_id": null,
+      "last_value": 1,
+      "is_called": false,
+      "next_value_without_cache": 1,
+      "status": "ok_at_snapshot"
+    },
+    {
+      "table": "demarche_autorisations",
+      "column": "id",
+      "sequence": "public.demarche_autorisations_id_seq",
+      "increment": 1,
+      "cache": 1,
+      "cycle": false,
+      "extreme_id": null,
+      "last_value": 1,
+      "is_called": false,
+      "next_value_without_cache": 1,
+      "status": "ok_at_snapshot"
+    },
+    {
+      "table": "django_admin_log",
+      "column": "id",
+      "sequence": "public.django_admin_log_id_seq",
+      "increment": 1,
+      "cache": 1,
+      "cycle": false,
+      "extreme_id": null,
+      "last_value": 1,
+      "is_called": false,
+      "next_value_without_cache": 1,
+      "status": "ok_at_snapshot"
+    },
+    {
+      "table": "django_content_type",
+      "column": "id",
+      "sequence": "public.django_content_type_id_seq",
+      "increment": 1,
+      "cache": 1,
+      "cycle": false,
+      "extreme_id": 99,
+      "last_value": 99,
+      "is_called": true,
+      "next_value_without_cache": 100,
+      "status": "ok_at_snapshot"
+    },
+    {
+      "table": "django_migrations",
+      "column": "id",
+      "sequence": "public.django_migrations_id_seq",
+      "increment": 1,
+      "cache": 1,
+      "cycle": false,
+      "extreme_id": 38,
+      "last_value": 38,
+      "is_called": true,
+      "next_value_without_cache": 39,
+      "status": "ok_at_snapshot"
+    },
+    {
+      "table": "especes_arbres",
+      "column": "id",
+      "sequence": "public.especes_arbres_id_seq",
+      "increment": 1,
+      "cache": 1,
+      "cycle": false,
+      "extreme_id": null,
+      "last_value": 1,
+      "is_called": false,
+      "next_value_without_cache": 1,
+      "status": "ok_at_snapshot"
+    },
+    {
+      "table": "foncier_coutumiers",
+      "column": "id",
+      "sequence": "public.foncier_coutumiers_id_seq",
+      "increment": 1,
+      "cache": 1,
+      "cycle": false,
+      "extreme_id": null,
+      "last_value": 1,
+      "is_called": false,
+      "next_value_without_cache": 1,
+      "status": "ok_at_snapshot"
+    },
+    {
+      "table": "foncier_legals",
+      "column": "id",
+      "sequence": "public.foncier_legals_id_seq",
+      "increment": 1,
+      "cache": 1,
+      "cycle": false,
+      "extreme_id": null,
+      "last_value": 1,
+      "is_called": false,
+      "next_value_without_cache": 1,
+      "status": "ok_at_snapshot"
+    },
+    {
+      "table": "formations",
+      "column": "id",
+      "sequence": "public.formations_id_seq",
+      "increment": 1,
+      "cache": 1,
+      "cycle": false,
+      "extreme_id": null,
+      "last_value": 1,
+      "is_called": false,
+      "next_value_without_cache": 1,
+      "status": "ok_at_snapshot"
+    },
+    {
+      "table": "invasifs",
+      "column": "id",
+      "sequence": "public.invasifs_id_seq",
+      "increment": 1,
+      "cache": 1,
+      "cycle": false,
+      "extreme_id": null,
+      "last_value": 1,
+      "is_called": false,
+      "next_value_without_cache": 1,
+      "status": "ok_at_snapshot"
+    },
+    {
+      "table": "lutte_invasifs",
+      "column": "id",
+      "sequence": "public.lutte_invasifs_id_seq",
+      "increment": 1,
+      "cache": 1,
+      "cycle": false,
+      "extreme_id": null,
+      "last_value": 1,
+      "is_called": false,
+      "next_value_without_cache": 1,
+      "status": "ok_at_snapshot"
+    },
+    {
+      "table": "lutte_nuisibles",
+      "column": "id",
+      "sequence": "public.lutte_nuisibles_id_seq",
+      "increment": 1,
+      "cache": 1,
+      "cycle": false,
+      "extreme_id": null,
+      "last_value": 1,
+      "is_called": false,
+      "next_value_without_cache": 1,
+      "status": "ok_at_snapshot"
+    },
+    {
+      "table": "membre",
+      "column": "id",
+      "sequence": "public.membre_id_seq",
+      "increment": 1,
+      "cache": 1,
+      "cycle": false,
+      "extreme_id": null,
+      "last_value": 2,
+      "is_called": true,
+      "next_value_without_cache": 3,
+      "status": "ok_at_snapshot"
+    },
+    {
+      "table": "membre_inscrit",
+      "column": "id",
+      "sequence": "public.membre_inscrit_id_seq",
+      "increment": 1,
+      "cache": 1,
+      "cycle": false,
+      "extreme_id": null,
+      "last_value": 1,
+      "is_called": false,
+      "next_value_without_cache": 1,
+      "status": "ok_at_snapshot"
+    },
+    {
+      "table": "membre_suivi",
+      "column": "id",
+      "sequence": "public.membre_suivi_id_seq",
+      "increment": 1,
+      "cache": 1,
+      "cycle": false,
+      "extreme_id": null,
+      "last_value": 1,
+      "is_called": false,
+      "next_value_without_cache": 1,
+      "status": "ok_at_snapshot"
+    },
+    {
+      "table": "nuisibles",
+      "column": "id",
+      "sequence": "public.nuisibles_id_seq",
+      "increment": 1,
+      "cache": 1,
+      "cycle": false,
+      "extreme_id": null,
+      "last_value": 1,
+      "is_called": false,
+      "next_value_without_cache": 1,
+      "status": "ok_at_snapshot"
+    },
+    {
+      "table": "paiement_membre",
+      "column": "id",
+      "sequence": "public.paiement_membre_id_seq",
+      "increment": 1,
+      "cache": 1,
+      "cycle": false,
+      "extreme_id": null,
+      "last_value": 1,
+      "is_called": false,
+      "next_value_without_cache": 1,
+      "status": "ok_at_snapshot"
+    },
+    {
+      "table": "paiement_pg",
+      "column": "id",
+      "sequence": "public.paiement_pg_id_seq",
+      "increment": 1,
+      "cache": 1,
+      "cycle": false,
+      "extreme_id": null,
+      "last_value": 1,
+      "is_called": false,
+      "next_value_without_cache": 1,
+      "status": "ok_at_snapshot"
+    },
+    {
+      "table": "paiement_pg_historique",
+      "column": "id",
+      "sequence": "public.paiement_pg_historique_id_seq",
+      "increment": 1,
+      "cache": 1,
+      "cycle": false,
+      "extreme_id": null,
+      "last_value": 1,
+      "is_called": false,
+      "next_value_without_cache": 1,
+      "status": "ok_at_snapshot"
+    },
+    {
+      "table": "pg_document",
+      "column": "id",
+      "sequence": "public.pg_document_id_seq",
+      "increment": 1,
+      "cache": 1,
+      "cycle": false,
+      "extreme_id": null,
+      "last_value": 1,
+      "is_called": false,
+      "next_value_without_cache": 1,
+      "status": "ok_at_snapshot"
+    },
+    {
+      "table": "pg_gps",
+      "column": "id",
+      "sequence": "public.pg_gps_id_seq",
+      "increment": 1,
+      "cache": 1,
+      "cycle": false,
+      "extreme_id": 72,
+      "last_value": 154,
+      "is_called": true,
+      "next_value_without_cache": 155,
+      "status": "ok_at_snapshot"
+    },
+    {
+      "table": "pg_infos",
+      "column": "id",
+      "sequence": "public.pg_infos_id_seq",
+      "increment": 1,
+      "cache": 1,
+      "cycle": false,
+      "extreme_id": 292,
+      "last_value": 1,
+      "is_called": false,
+      "next_value_without_cache": 1,
+      "status": "possible_collision"
+    },
+    {
+      "table": "pg_membre_evenement",
+      "column": "id",
+      "sequence": "public.pg_membre_evenement_id_seq",
+      "increment": 1,
+      "cache": 1,
+      "cycle": false,
+      "extreme_id": null,
+      "last_value": 1,
+      "is_called": false,
+      "next_value_without_cache": 1,
+      "status": "ok_at_snapshot"
+    },
+    {
+      "table": "pg_nouveau_membre",
+      "column": "id",
+      "sequence": "public.pg_nouveau_membre_id_seq",
+      "increment": 1,
+      "cache": 1,
+      "cycle": false,
+      "extreme_id": null,
+      "last_value": 1,
+      "is_called": false,
+      "next_value_without_cache": 1,
+      "status": "ok_at_snapshot"
+    },
+    {
+      "table": "pg_photo",
+      "column": "id",
+      "sequence": "public.pg_photo_id_seq",
+      "increment": 1,
+      "cache": 1,
+      "cycle": false,
+      "extreme_id": null,
+      "last_value": 1,
+      "is_called": false,
+      "next_value_without_cache": 1,
+      "status": "ok_at_snapshot"
+    },
+    {
+      "table": "pg_photo_document",
+      "column": "id",
+      "sequence": "public.pg_photo_document_id_seq",
+      "increment": 1,
+      "cache": 1,
+      "cycle": false,
+      "extreme_id": null,
+      "last_value": 1,
+      "is_called": false,
+      "next_value_without_cache": 1,
+      "status": "ok_at_snapshot"
+    },
+    {
+      "table": "pg_photo_membre_evenement",
+      "column": "id",
+      "sequence": "public.pg_photo_membre_evenement_id_seq",
+      "increment": 1,
+      "cache": 1,
+      "cycle": false,
+      "extreme_id": null,
+      "last_value": 1,
+      "is_called": false,
+      "next_value_without_cache": 1,
+      "status": "ok_at_snapshot"
+    },
+    {
+      "table": "pg_statut_historique",
+      "column": "id",
+      "sequence": "public.pg_statut_historique_id_seq",
+      "increment": 1,
+      "cache": 1,
+      "cycle": false,
+      "extreme_id": null,
+      "last_value": 1,
+      "is_called": false,
+      "next_value_without_cache": 1,
+      "status": "ok_at_snapshot"
+    },
+    {
+      "table": "pg_suivi",
+      "column": "id",
+      "sequence": "public.pg_suivi_id_seq",
+      "increment": 1,
+      "cache": 1,
+      "cycle": false,
+      "extreme_id": null,
+      "last_value": 1,
+      "is_called": false,
+      "next_value_without_cache": 1,
+      "status": "ok_at_snapshot"
+    },
+    {
+      "table": "pg_suivi_admin",
+      "column": "id",
+      "sequence": "public.pg_suivi_admin_id_seq",
+      "increment": 1,
+      "cache": 1,
+      "cycle": false,
+      "extreme_id": null,
+      "last_value": 1,
+      "is_called": false,
+      "next_value_without_cache": 1,
+      "status": "ok_at_snapshot"
+    },
+    {
+      "table": "photo_autorisation_bosquet",
+      "column": "id",
+      "sequence": "public.photo_autorisation_bosquet_id_seq",
+      "increment": 1,
+      "cache": 1,
+      "cycle": false,
+      "extreme_id": null,
+      "last_value": 1,
+      "is_called": false,
+      "next_value_without_cache": 1,
+      "status": "ok_at_snapshot"
+    },
+    {
+      "table": "photo_autorisation_bosquet_suivi",
+      "column": "id",
+      "sequence": "public.photo_autorisation_bosquet_suivi_id_seq",
+      "increment": 1,
+      "cache": 1,
+      "cycle": false,
+      "extreme_id": null,
+      "last_value": 1,
+      "is_called": false,
+      "next_value_without_cache": 1,
+      "status": "ok_at_snapshot"
+    },
+    {
+      "table": "photo_autre_espece_arbre_baseline",
+      "column": "id",
+      "sequence": "public.photo_autre_espece_arbre_baseline_id_seq",
+      "increment": 1,
+      "cache": 1,
+      "cycle": false,
+      "extreme_id": null,
+      "last_value": 1,
+      "is_called": false,
+      "next_value_without_cache": 1,
+      "status": "ok_at_snapshot"
+    },
+    {
+      "table": "photo_autre_espece_arbre_suivi",
+      "column": "id",
+      "sequence": "public.photo_autre_espece_arbre_suivi_id_seq",
+      "increment": 1,
+      "cache": 1,
+      "cycle": false,
+      "extreme_id": null,
+      "last_value": 1,
+      "is_called": false,
+      "next_value_without_cache": 1,
+      "status": "ok_at_snapshot"
+    },
+    {
+      "table": "photo_bosquet",
+      "column": "id",
+      "sequence": "public.photo_bosquet_id_seq",
+      "increment": 1,
+      "cache": 1,
+      "cycle": false,
+      "extreme_id": null,
+      "last_value": 1,
+      "is_called": false,
+      "next_value_without_cache": 1,
+      "status": "ok_at_snapshot"
+    },
+    {
+      "table": "photo_bosquet_suivi",
+      "column": "id",
+      "sequence": "public.photo_bosquet_suivi_id_seq",
+      "increment": 1,
+      "cache": 1,
+      "cycle": false,
+      "extreme_id": null,
+      "last_value": 1,
+      "is_called": false,
+      "next_value_without_cache": 1,
+      "status": "ok_at_snapshot"
+    },
+    {
+      "table": "photo_liste_rouge_arbre_baseline",
+      "column": "id",
+      "sequence": "public.photo_liste_rouge_arbre_baseline_id_seq",
+      "increment": 1,
+      "cache": 1,
+      "cycle": false,
+      "extreme_id": null,
+      "last_value": 1,
+      "is_called": false,
+      "next_value_without_cache": 1,
+      "status": "ok_at_snapshot"
+    },
+    {
+      "table": "photo_liste_rouge_arbre_suivi",
+      "column": "id",
+      "sequence": "public.photo_liste_rouge_arbre_suivi_id_seq",
+      "increment": 1,
+      "cache": 1,
+      "cycle": false,
+      "extreme_id": null,
+      "last_value": 1,
+      "is_called": false,
+      "next_value_without_cache": 1,
+      "status": "ok_at_snapshot"
+    },
+    {
+      "table": "photo_pepiniere",
+      "column": "id",
+      "sequence": "public.photo_pepiniere_id_seq",
+      "increment": 1,
+      "cache": 1,
+      "cycle": false,
+      "extreme_id": null,
+      "last_value": 1,
+      "is_called": false,
+      "next_value_without_cache": 1,
+      "status": "ok_at_snapshot"
+    },
+    {
+      "table": "photo_pepiniere_suivi",
+      "column": "id",
+      "sequence": "public.photo_pepiniere_suivi_id_seq",
+      "increment": 1,
+      "cache": 1,
+      "cycle": false,
+      "extreme_id": null,
+      "last_value": 1,
+      "is_called": false,
+      "next_value_without_cache": 1,
+      "status": "ok_at_snapshot"
+    },
+    {
+      "table": "produits_arbres",
+      "column": "id",
+      "sequence": "public.produits_arbres_id_seq",
+      "increment": 1,
+      "cache": 1,
+      "cycle": false,
+      "extreme_id": null,
+      "last_value": 1,
+      "is_called": false,
+      "next_value_without_cache": 1,
+      "status": "ok_at_snapshot"
+    },
+    {
+      "table": "sol_couleurs",
+      "column": "id",
+      "sequence": "public.sol_couleurs_id_seq",
+      "increment": 1,
+      "cache": 1,
+      "cycle": false,
+      "extreme_id": null,
+      "last_value": 1,
+      "is_called": false,
+      "next_value_without_cache": 1,
+      "status": "ok_at_snapshot"
+    },
+    {
+      "table": "sol_types",
+      "column": "id",
+      "sequence": "public.sol_types_id_seq",
+      "increment": 1,
+      "cache": 1,
+      "cycle": false,
+      "extreme_id": null,
+      "last_value": 1,
+      "is_called": false,
+      "next_value_without_cache": 1,
+      "status": "ok_at_snapshot"
+    },
+    {
+      "table": "sourcing_graines",
+      "column": "id",
+      "sequence": "public.sourcing_graines_id_seq",
+      "increment": 1,
+      "cache": 1,
+      "cycle": false,
+      "extreme_id": null,
+      "last_value": 1,
+      "is_called": false,
+      "next_value_without_cache": 1,
+      "status": "ok_at_snapshot"
+    },
+    {
+      "table": "sourcing_plants",
+      "column": "id",
+      "sequence": "public.sourcing_plants_id_seq",
+      "increment": 1,
+      "cache": 1,
+      "cycle": false,
+      "extreme_id": null,
+      "last_value": 1,
+      "is_called": false,
+      "next_value_without_cache": 1,
+      "status": "ok_at_snapshot"
+    },
+    {
+      "table": "test_audit_table",
+      "column": "id",
+      "sequence": "public.test_audit_table_id_seq",
+      "increment": 1,
+      "cache": 1,
+      "cycle": false,
+      "extreme_id": null,
+      "last_value": 3,
+      "is_called": true,
+      "next_value_without_cache": 4,
+      "status": "ok_at_snapshot"
+    },
+    {
+      "table": "topographies",
+      "column": "id",
+      "sequence": "public.topographies_id_seq",
+      "increment": 1,
+      "cache": 1,
+      "cycle": false,
+      "extreme_id": null,
+      "last_value": 1,
+      "is_called": false,
+      "next_value_without_cache": 1,
+      "status": "ok_at_snapshot"
+    },
+    {
+      "table": "type_doc_foncier",
+      "column": "id",
+      "sequence": "public.type_doc_foncier_id_seq",
+      "increment": 1,
+      "cache": 1,
+      "cycle": false,
+      "extreme_id": null,
+      "last_value": 1,
+      "is_called": false,
+      "next_value_without_cache": 1,
+      "status": "ok_at_snapshot"
+    },
+    {
+      "table": "users",
+      "column": "id",
+      "sequence": "public.users_id_seq",
+      "increment": 1,
+      "cache": 1,
+      "cycle": false,
+      "extreme_id": 2,
+      "last_value": 2,
+      "is_called": true,
+      "next_value_without_cache": 3,
+      "status": "ok_at_snapshot"
+    },
+    {
+      "table": "usufruitiers",
+      "column": "id",
+      "sequence": "public.usufruitiers_id_seq",
+      "increment": 1,
+      "cache": 1,
+      "cycle": false,
+      "extreme_id": null,
+      "last_value": 1,
+      "is_called": false,
+      "next_value_without_cache": 1,
+      "status": "ok_at_snapshot"
+    },
+    {
+      "table": "utilisation_arbres",
+      "column": "id",
+      "sequence": "public.utilisation_arbres_id_seq",
+      "increment": 1,
+      "cache": 1,
+      "cycle": false,
+      "extreme_id": null,
+      "last_value": 1,
+      "is_called": false,
+      "next_value_without_cache": 1,
+      "status": "ok_at_snapshot"
+    },
+    {
+      "table": "utilisation_sol_bosquets",
+      "column": "id",
+      "sequence": "public.utilisation_sol_bosquets_id_seq",
+      "increment": 1,
+      "cache": 1,
+      "cycle": false,
+      "extreme_id": null,
+      "last_value": 1,
+      "is_called": false,
+      "next_value_without_cache": 1,
+      "status": "ok_at_snapshot"
+    }
+  ],
+  "transactions": [],
+  "issues": [
+    {
+      "code": "missing_unique_constraint",
+      "table": "core_userrole",
+      "column": "user_id"
+    },
+    {
+      "code": "sequence_possible_collision",
+      "table": "pg_infos",
+      "column": "id"
+    },
+    {
+      "code": "audit_chain_concurrency_review",
+      "table": "audit_log"
+    }
+  ],
+  "models_outside_inspected_tables": [
+    "auth_user",
+    "auth_user_groups",
+    "auth_user_user_permissions",
+    "geometry_columns",
+    "photo_doc_foncier_bosquet",
+    "photo_doc_foncier_bosquet_suivi"
+  ],
+  "limitations": [
+    "Snapshot only: concurrent writes can change these results.",
+    "Uncommitted rows from other transactions are invisible; unique indexes still check them during INSERT.",
+    "Sequence caches and row security can prevent a complete sequence diagnosis; use an administrator.",
+    "This command does not reserve identifiers, repair sequences, or prevent overwriting concurrent updates."
+  ],
+  "scope": "Base PostgreSQL locale uniquement; serveur distant et configuration Nginx non inspectés.",
+  "client_date": "2026-12-03",
+  "mapping_review": {
+    "missing_endpoints": [
+      {
+        "layer": "photo_convention",
+        "endpoint": "photo_convention"
+      },
+      {
+        "layer": "membre_four_ameliore",
+        "endpoint": "membre_four_ameliore"
+      },
+      {
+        "layer": "calcul_carbone_arbre",
+        "endpoint": "calcul_carbone_arbre"
+      },
+      {
+        "layer": "nuisible_bosquet",
+        "endpoint": "nuisible_bosquet"
+      },
+      {
+        "layer": "petit_groupe_quantif",
+        "endpoint": "petit_groupe_quantif"
+      },
+      {
+        "layer": "ref_modele_cf",
+        "endpoint": "ref_modele_cf"
+      },
+      {
+        "layer": "lutte_nuisible_bosquet",
+        "endpoint": "lutte_nuisible_bosquet"
+      },
+      {
+        "layer": "rapport_quantificateur",
+        "endpoint": "rapport_quantificateur"
+      },
+      {
+        "layer": "membre_exclude",
+        "endpoint": "membre_exclude"
+      },
+      {
+        "layer": "ref_strate_carbone_area",
+        "endpoint": "ref_strate_carbone_area"
+      },
+      {
+        "layer": "invasif_bosquet",
+        "endpoint": "invasif_bosquet"
+      },
+      {
+        "layer": "ref_espece_densite",
+        "endpoint": "ref_espece_densite"
+      },
+      {
+        "layer": "photo_rapport_quantif",
+        "endpoint": "photo_rapport_quantif"
+      },
+      {
+        "layer": "ref_modele_allometrique",
+        "endpoint": "ref_modele_allometrique"
+      },
+      {
+        "layer": "benchmark_plot",
+        "endpoint": "benchmark_plot"
+      },
+      {
+        "layer": "membre_suivi_bienfait_agrofor",
+        "endpoint": "membre_suivi_bienfait_agrofor"
+      },
+      {
+        "layer": "distrits",
+        "endpoint": "distrits"
+      },
+      {
+        "layer": "bosquet_area_inventaire_espece",
+        "endpoint": "bosquet_area_inventaire_espece"
+      },
+      {
+        "layer": "membre_contrat_pg",
+        "endpoint": "membre_contrat_pg"
+      },
+      {
+        "layer": "dataset_mrv_externe",
+        "endpoint": "dataset_mrv_externe"
+      },
+      {
+        "layer": "arbre_placette_suivi",
+        "endpoint": "arbre_placette_suivi"
+      },
+      {
+        "layer": "photo_espece",
+        "endpoint": "photo_espece"
+      },
+      {
+        "layer": "plant_bosquet",
+        "endpoint": "plant_bosquet"
+      },
+      {
+        "layer": "ref_modele_c_co2",
+        "endpoint": "ref_modele_c_co2"
+      },
+      {
+        "layer": "calcul_projet_carbone",
+        "endpoint": "calcul_projet_carbone"
+      },
+      {
+        "layer": "graine_bosquet",
+        "endpoint": "graine_bosquet"
+      },
+      {
+        "layer": "table_quantification",
+        "endpoint": "table_quantification"
+      },
+      {
+        "layer": "petit_groupe_gps",
+        "endpoint": "petit_groupe_gps"
+      },
+      {
+        "layer": "nouveau_membre",
+        "endpoint": "nouveau_membre"
+      },
+      {
+        "layer": "arbre_strate",
+        "endpoint": "arbre_strate"
+      },
+      {
+        "layer": "commune",
+        "endpoint": "commune"
+      },
+      {
+        "layer": "membre_suivi_produit_arbre",
+        "endpoint": "membre_suivi_produit_arbre"
+      },
+      {
+        "layer": "placette_gps",
+        "endpoint": "placette_gps"
+      },
+      {
+        "layer": "regions",
+        "endpoint": "regions"
+      },
+      {
+        "layer": "gazette",
+        "endpoint": "gazette"
+      },
+      {
+        "layer": "espece_modele_biomasse",
+        "endpoint": "espece_modele_biomasse"
+      },
+      {
+        "layer": "photo_contrat",
+        "endpoint": "photo_contrat"
+      },
+      {
+        "layer": "future_bosquet",
+        "endpoint": "future_bosquet"
+      },
+      {
+        "layer": "calcul_census_strate",
+        "endpoint": "calcul_census_strate"
+      },
+      {
+        "layer": "arbre_placette_gps",
+        "endpoint": "arbre_placette_gps"
+      },
+      {
+        "layer": "historique_bosquet",
+        "endpoint": "historique_bosquet"
+      },
+      {
+        "layer": "membre_pg_historique",
+        "endpoint": "membre_pg_historique"
+      },
+      {
+        "layer": "pg_suivi_adm",
+        "endpoint": "pg_suivi_adm"
+      },
+      {
+        "layer": "calcul_area_strate",
+        "endpoint": "calcul_area_strate"
+      },
+      {
+        "layer": "pb_control_match",
+        "endpoint": "pb_control_match"
+      },
+      {
+        "layer": "actuelle_bosquet",
+        "endpoint": "actuelle_bosquet"
+      },
+      {
+        "layer": "performance_benchmark",
+        "endpoint": "performance_benchmark"
+      },
+      {
+        "layer": "campagne_suivi",
+        "endpoint": "campagne_suivi"
+      },
+      {
+        "layer": "soc_suivi",
+        "endpoint": "soc_suivi"
+      },
+      {
+        "layer": "placette_suivi",
+        "endpoint": "placette_suivi"
+      },
+      {
+        "layer": "arbre_geom_historique",
+        "endpoint": "arbre_geom_historique"
+      },
+      {
+        "layer": "photo_pg",
+        "endpoint": "photo_pg"
+      },
+      {
+        "layer": "membre_suivi_benefice_teraka",
+        "endpoint": "membre_suivi_benefice_teraka"
+      },
+      {
+        "layer": "ref_modele_bgb",
+        "endpoint": "ref_modele_bgb"
+      },
+      {
+        "layer": "membres",
+        "endpoint": "membres"
+      },
+      {
+        "layer": "formation_small_group",
+        "endpoint": "formation_small_group"
+      },
+      {
+        "layer": "photo_doc_foncier",
+        "endpoint": "photo_doc_foncier"
+      },
+      {
+        "layer": "lutte_invasif_bosquet",
+        "endpoint": "lutte_invasif_bosquet"
+      },
+      {
+        "layer": "ref_strate_carbone_census",
+        "endpoint": "ref_strate_carbone_census"
+      }
+    ],
+    "missing_columns": [
+      {
+        "layer": "users",
+        "endpoint": "users",
+        "columns": [
+          "commune",
+          "district",
+          "region"
+        ]
+      },
+      {
+        "layer": "answer_usufruiter_bosquet_baseline",
+        "endpoint": "answer_usufruiter_bosquet_baseline",
+        "columns": [
+          "uuid_answer_usufruitier_bosquet_baseline"
+        ]
+      },
+      {
+        "layer": "arbre_suivi",
+        "endpoint": "arbre_suivi",
+        "columns": [
+          "arbre_ettiquete",
+          "cause_statut_observe",
+          "date_maj",
+          "date_mesure",
+          "nb_tiges",
+          "statut_observe",
+          "uuid_campagne"
+        ]
+      },
+      {
+        "layer": "membre_inscrit",
+        "endpoint": "membre_inscrit",
+        "columns": [
+          "commune",
+          "district",
+          "region"
+        ]
+      },
+      {
+        "layer": "bosquet_suivi",
+        "endpoint": "bosquet_suivi",
+        "columns": [
+          "uuid_campagne"
+        ]
+      },
+      {
+        "layer": "answer_invasif_bosquet_baseline",
+        "endpoint": "answer_invasif_bosquet_baseline",
+        "columns": [
+          "uuid_answer_invasif_bosquet_baseline"
+        ]
+      },
+      {
+        "layer": "answer_utilisation_arbre_bosquet_baseline",
+        "endpoint": "answer_utilisation_arbre_bosquet_baseline",
+        "columns": [
+          "uuid_answer_utilisation_arbre_bosquet_baseline"
+        ]
+      },
+      {
+        "layer": "paiement_pg",
+        "endpoint": "paiement_pg",
+        "columns": [
+          "date_validation",
+          "montant_total_mga",
+          "reference_paiement",
+          "statut",
+          "type_paiement",
+          "uuid_campagne"
+        ]
+      },
+      {
+        "layer": "answer_usufruitier_bosquet_suivi",
+        "endpoint": "answer_usufruitier_bosquet_suivi",
+        "columns": [
+          "uuid_answer_usufruitier_bosquet_suivi"
+        ]
+      },
+      {
+        "layer": "answer_lutte_invasif_bosquet_suivi",
+        "endpoint": "answer_lutte_invasif_bosquet_suivi",
+        "columns": [
+          "uuid_answer_lutte_invasif_bosquet_suivi"
+        ]
+      },
+      {
+        "layer": "answer_utilisation_arbre_bosquet_suivi",
+        "endpoint": "answer_utilisation_arbre_bosquet_suivi",
+        "columns": [
+          "uuid_answer_utilisation_arbre_bosquet_suivi"
+        ]
+      },
+      {
+        "layer": "answer_produit_arbre_membre_suivi",
+        "endpoint": "answer_produit_arbre_membre_suivi",
+        "columns": [
+          "autre",
+          "produit_arbre",
+          "uuid_membre"
+        ]
+      },
+      {
+        "layer": "answer_produit_arbre_bosquet_baseline",
+        "endpoint": "answer_produit_arbre_bosquet_baseline",
+        "columns": [
+          "uuid_answer_produit_arbre_bosquet_baseline"
+        ]
+      },
+      {
+        "layer": "paiement_pg_historique",
+        "endpoint": "paiement_pg_historique",
+        "columns": [
+          "uuid_facture"
+        ]
+      },
+      {
+        "layer": "pg_document",
+        "endpoint": "pg_document",
+        "columns": [
+          "uuid_operateur",
+          "uuid_verficateur"
+        ]
+      },
+      {
+        "layer": "answer_cobenefice_arbre_bosquet_suivi",
+        "endpoint": "answer_cobenefice_arbre_bosquet_suivi",
+        "columns": [
+          "uuid_answer_cobenefice_arbre_bosquet_suivi"
+        ]
+      },
+      {
+        "layer": "pg_membre_evenement",
+        "endpoint": "pg_membre_evenement",
+        "columns": [
+          "uuid_operateur",
+          "uuid_verificateur"
+        ]
+      },
+      {
+        "layer": "answer_nuisible_bosquet_baseline",
+        "endpoint": "answer_nuisible_bosquet_baseline",
+        "columns": [
+          "uuid_answer_nuisible_bosquet_baseline"
+        ]
+      },
+      {
+        "layer": "bosquet_evenement",
+        "endpoint": "bosquet_evenement",
+        "columns": [
+          "motif"
+        ]
+      },
+      {
+        "layer": "pg_statut_historique",
+        "endpoint": "pg_statut_historique",
+        "columns": [
+          "uuid_operateur",
+          "uuid_pg_suivi_admin",
+          "uuid_verificateur"
+        ]
+      },
+      {
+        "layer": "answer_cobenefice_arbre_membre_suivi",
+        "endpoint": "answer_cobenefice_arbre_membre_suivi",
+        "columns": [
+          "autre",
+          "benefice",
+          "uuid_benefice",
+          "uuid_membre"
+        ]
+      },
+      {
+        "layer": "membre",
+        "endpoint": "membre",
+        "columns": [
+          "commune",
+          "district",
+          "operateur_id",
+          "region",
+          "statut_actif"
+        ]
+      },
+      {
+        "layer": "answer_bien_fait_agroforesterie_membre_suivi",
+        "endpoint": "answer_bien_fait_agroforesterie_membre_suivi",
+        "columns": [
+          "autre",
+          "bienfait",
+          "uuid_bienfait_agrofor",
+          "uuid_membre"
+        ]
+      },
+      {
+        "layer": "pg_suivi_admin",
+        "endpoint": "pg_suivi_admin",
+        "columns": [
+          "representant_pg",
+          "uuid_pg",
+          "uuid_pg_gps",
+          "uuid_pg_suivi_admin",
+          "uuid_verficateur"
+        ]
+      },
+      {
+        "layer": "bosquet_evenement_document",
+        "endpoint": "bosquet_evenement_document",
+        "columns": [
+          "uuid_bosquet_event_doc"
+        ]
+      },
+      {
+        "layer": "pg_infos",
+        "endpoint": "pg_infos",
+        "columns": [
+          "commune",
+          "district",
+          "region"
+        ]
+      },
+      {
+        "layer": "answer_nuisible_bosquet_suivi",
+        "endpoint": "answer_nuisible_bosquet_suivi",
+        "columns": [
+          "uuid_answer_nuisible_bosquet_suivi"
+        ]
+      },
+      {
+        "layer": "pg_suivi",
+        "endpoint": "pg_suivi",
+        "columns": [
+          "contact_representant_pg",
+          "membre_exclu_pg",
+          "mobile_banking",
+          "modif_compo_pg",
+          "no_mobile_banking",
+          "objectif_plantation_5_ans",
+          "remarque_compo_pg",
+          "representant_pg",
+          "statut_change",
+          "titulaire_compte_mobile_banking"
+        ]
+      },
+      {
+        "layer": "answer_produit_arbre_bosquet_suivi",
+        "endpoint": "answer_produit_arbre_bosquet_suivi",
+        "columns": [
+          "uuid_answer_produit_arbre_bosquet_suivi"
+        ]
+      },
+      {
+        "layer": "answer_invasif_bosquet_suivi",
+        "endpoint": "answer_invasif_bosquet_suivi",
+        "columns": [
+          "uuid_answer_invasif_bosquet_suivi"
+        ]
+      },
+      {
+        "layer": "paiement_membre",
+        "endpoint": "paiement_membre",
+        "columns": [
+          "date_calcul",
+          "montant_total_mga",
+          "nb_arbres_eligibles_total",
+          "nbr_annee_paiement_liste_blanche",
+          "nbr_annee_paiement_liste_grise",
+          "nbr_annee_paiement_liste_noire",
+          "nbr_annee_paiement_liste_verte",
+          "statut_qa",
+          "type_approche",
+          "uuid_campagne",
+          "version_regle_paiement"
+        ]
+      },
+      {
+        "layer": "answer_sol_actuel_bosquet_suivi",
+        "endpoint": "answer_sol_actuel_bosquet_suivi",
+        "columns": [
+          "uuid_answer_sol_actuel_bosquet_suivi"
+        ]
+      },
+      {
+        "layer": "arbre_baseline",
+        "endpoint": "arbre_baseline",
+        "columns": [
+          "uuid_campagne"
+        ]
+      },
+      {
+        "layer": "bosquet_baseline",
+        "endpoint": "bosquet_baseline",
+        "columns": [
+          "uuid_campagne"
+        ]
+      },
+      {
+        "layer": "especes_arbres",
+        "endpoint": "especes_arbres",
+        "columns": [
+          "categorie_teraka",
+          "count_bd_28122024",
+          "date_categorie",
+          "endemique",
+          "nom_espece",
+          "nom_espece_full",
+          "noms_vernac_en",
+          "noms_vernac_fr",
+          "noms_vernac_mg",
+          "origine",
+          "potentiel_invasif",
+          "restreinte_dredd_mnp",
+          "services_ecosystemiques_prioritaires_et_usages",
+          "source_inaturalist",
+          "source_iucn",
+          "statut_iucn",
+          "synonymes",
+          "tendances_population"
+        ]
+      },
+      {
+        "layer": "answer_sol_actuel_bosquet_baseline",
+        "endpoint": "answer_sol_actuel_bosquet_baseline",
+        "columns": [
+          "uuid_answer_sol_actuel_bosque_baseline"
+        ]
+      },
+      {
+        "layer": "answer_lutte_invasif_bosquet_baseline",
+        "endpoint": "answer_lutte_invasif_bosquet_baseline",
+        "columns": [
+          "uuid_answer_lutte_invasif_bosquet_baseline"
+        ]
+      },
+      {
+        "layer": "answer_lutte_nuisible_bosquet_suivi",
+        "endpoint": "answer_lutte_nuisible_bosquet_suivi",
+        "columns": [
+          "uuid_answer_lutte_nuisible_bosquet_suivi"
+        ]
+      },
+      {
+        "layer": "pg_nouveau_membre",
+        "endpoint": "pg_nouveau_membre",
+        "columns": [
+          "commune",
+          "district",
+          "region",
+          "uuid_evenement",
+          "uuid_verficateur"
+        ]
+      },
+      {
+        "layer": "bosquet_gps",
+        "endpoint": "bosquet_gps",
+        "columns": [
+          "date_classification_carbone",
+          "statut_eligibilite_carbone",
+          "type_approche_carbone"
+        ]
+      },
+      {
+        "layer": "membre_suivi",
+        "endpoint": "membre_suivi",
+        "columns": [
+          "date_saisie",
+          "id_operateur",
+          "uuid_verficateur"
+        ]
+      },
+      {
+        "layer": "arbre_gps",
+        "endpoint": "arbre_gps",
+        "columns": [
+          "cause_statut",
+          "date_statut"
+        ]
+      },
+      {
+        "layer": "pg_gps",
+        "endpoint": "pg_gps",
+        "columns": [
+          "date_saisie"
+        ]
+      },
+      {
+        "layer": "answer_cobenefice_arbre_bosquet_baseline",
+        "endpoint": "answer_cobenefice_arbre_bosquet_baseline",
+        "columns": [
+          "uuid_answer_cobenefice_arbre_bosquet_baseline"
+        ]
+      },
+      {
+        "layer": "answer_lutte_nuisible_bosquet_baseline",
+        "endpoint": "answer_lutte_nuisible_bosquet_baseline",
+        "columns": [
+          "uuid_answer_lutte_nuisible_bosquet_baseline"
+        ]
+      }
+    ]
+  }
+}

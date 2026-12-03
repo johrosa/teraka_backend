@@ -150,7 +150,7 @@ import pandas as pd
 from io import BytesIO, TextIOWrapper
 from django import forms
 from django.contrib import admin, messages
-from django.db import connection
+from django.db import connection, transaction
 from django.shortcuts import render, redirect
 from django.urls import path
 from django.utils.decorators import method_decorator
@@ -250,8 +250,10 @@ class RBACImportView(View):
             roles = get_rbac_postgres_roles_from_db()
             matrix_roles = [role for role in roles if role in df.columns]
 
-            with connection.cursor() as cursor:
+            with transaction.atomic(), connection.cursor() as cursor:
                 # ÉTAPE 0 : CRÉATION AUTOMATIQUE DES RÔLES
+                # Les imports RBAC concurrents partagent le même verrou jusqu'au commit.
+                cursor.execute("SELECT pg_advisory_xact_lock(72442, 1)")
                 for role in roles:
                     cursor.execute("SELECT 1 FROM pg_roles WHERE rolname = %s", [role])
                     exists = cursor.fetchone()
@@ -315,7 +317,6 @@ class RBACImportView(View):
                         cursor.execute(f'GRANT ALL PRIVILEGES ON ALL TABLES IN SCHEMA public TO "{role}";')
                         cursor.execute(f'GRANT ALL PRIVILEGES ON ALL SEQUENCES IN SCHEMA public TO "{role}";')
 
-            connection.commit()
             messages.success(request, "✅ Roles créés/vérifiés et matrice appliquée.")
             return redirect('/admin/')
 
@@ -323,7 +324,6 @@ class RBACImportView(View):
             print(f"[ERREUR] {e}")
             import traceback
             traceback.print_exc()
-            connection.rollback()
             messages.error(request, f"❌ Erreur lors de l'import : {e}")
             return render(request, "admin/csv_form.html", {"form": CsvImportForm()})
 

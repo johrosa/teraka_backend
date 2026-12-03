@@ -97,18 +97,16 @@ class Command(BaseCommand):
             except Role.DoesNotExist:
                 raise CommandError(f"Le rôle '{options['role']}' n'existe pas. Utilisez --list-roles pour voir les rôles disponibles.")
 
-            try:
-                user_role = UserRole.objects.get(user=user)
-                old_role = user_role.role.code
-                user_role.role = role_obj
-                user_role.save()
+            user_role, created = UserRole.objects.update_or_create(
+                user=user, defaults={'role': role_obj},
+            )
+            if not created:
                 self.stdout.write(
                     self.style.SUCCESS(
-                        f"Le rôle de '{user.username}' a été mis à jour: {old_role} → {role_obj.code}"
+                        f"Le rôle de '{user.username}' a été mis à jour: {role_obj.code}"
                     )
                 )
-            except UserRole.DoesNotExist:
-                user_role = UserRole.objects.create(user=user, role=role_obj)
+            else:
                 self.stdout.write(
                     self.style.SUCCESS(
                         f"L'utilisateur '{user.username}' a été associé au rôle '{role_obj.code}'"
