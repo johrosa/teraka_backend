@@ -68,7 +68,6 @@ JAZZMIN_SETTINGS = {
     "topmenu_links": [
         {"name": "Accueil plateforme", "url": "/"},
         {"name": "Mon profil", "url": "/accounts/profile/"},
-        {"name": "Dashboard Teraka", "url": "/admin/dashboard/"},
         {"name": "RBAC", "url": "/admin/rbac/"},
         {"name": "Audit log", "url": "/admin/audit/"},
         {"name": "Support", "url": "https://www.teraka.org/", "new_window": True},

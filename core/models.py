@@ -15,9 +15,6 @@ class UsersManager(BaseUserManager):
         if not email:
             raise ValueError('Email is required')
 
-        # Ensure UUID primary key exists
-        extra_fields.setdefault('uuid_user', uuid.uuid4())
-
         # Ensure date_joined present
         try:
             from django.utils import timezone
@@ -55,6 +52,22 @@ class UsersManager(BaseUserManager):
             pass
 
         return self.create_user(email, password, **extra_fields)
+
+
+class ReferenceLabel:
+    reference_fields = ()
+
+    def __str__(self):
+        parts = [
+            str(value).strip()
+            for field in self.reference_fields
+            if (value := getattr(self, field)) is not None and str(value).strip()
+        ]
+        return ' · '.join(parts) or super().__str__()
+
+
+class NamedReferenceLabel(ReferenceLabel):
+    reference_fields = ('nom', 'nom_malagasy')
 
 
 class AnswerBienFaitAgroforesterieMembreSuivi(models.Model):
@@ -317,7 +330,9 @@ class AnswerUtilisationArbreBosquetSuivi(models.Model):
         db_table = 'answer_utilisation_arbre_bosquet_suivi'
 
 
-class ArbreBaseline(models.Model):
+class ArbreBaseline(ReferenceLabel, models.Model):
+    reference_fields = ('date_baseline', 'operateur_id', 'id')
+
     uuid_arbre_baseline = models.UUIDField(unique=True)
     operateur_id = models.TextField()
     c_com = models.ForeignKey('Communes', models.DO_NOTHING, db_column='c_com', to_field='c_com')
@@ -335,7 +350,9 @@ class ArbreBaseline(models.Model):
         db_table = 'arbre_baseline'
 
 
-class ArbreGps(models.Model):
+class ArbreGps(ReferenceLabel, models.Model):
+    reference_fields = ('numero_arbre', 'statut_arbre', 'id')
+
     operateur_id = models.TextField()
     c_com = models.ForeignKey('Communes', models.DO_NOTHING, db_column='c_com', to_field='c_com')
     uuid_arbre_gps = models.UUIDField(unique=True)
@@ -349,7 +366,9 @@ class ArbreGps(models.Model):
         db_table = 'arbre_gps'
 
 
-class ArbreSuivi(models.Model):
+class ArbreSuivi(ReferenceLabel, models.Model):
+    reference_fields = ('date_suivi', 'operateur_id', 'id')
+
     operateur_id = models.TextField()
     c_com = models.ForeignKey('Communes', models.DO_NOTHING, db_column='c_com', to_field='c_com')
     uuid_arbre_suivi = models.UUIDField(unique=True)
@@ -458,7 +477,7 @@ class AuthUserUserPermissions(models.Model):
         unique_together = (('user', 'permission'),)
 
 
-class BienFaitAgroforesteries(models.Model):
+class BienFaitAgroforesteries(NamedReferenceLabel, models.Model):
     nom = models.TextField()
     nom_malagasy = models.TextField(blank=True, null=True)
     uuid_bien = models.UUIDField(unique=True)
@@ -468,7 +487,9 @@ class BienFaitAgroforesteries(models.Model):
         db_table = 'bien_fait_agroforesteries'
 
 
-class BosquetBaseline(models.Model):
+class BosquetBaseline(ReferenceLabel, models.Model):
+    reference_fields = ('nom_proprietaire', 'date_baseline', 'id')
+
     uuid_bosquet_baseline = models.UUIDField(unique=True)
     uuid_bosquet_gps = models.OneToOneField('BosquetGps', models.DO_NOTHING, db_column='uuid_bosquet_gps', to_field='uuid_bosquet_gps', blank=True, null=True)
     uuid_operateur = models.UUIDField()
@@ -531,7 +552,9 @@ class BosquetBaseline(models.Model):
         db_table = 'bosquet_baseline'
 
 
-class BosquetEvenement(models.Model):
+class BosquetEvenement(ReferenceLabel, models.Model):
+    reference_fields = ('type_evenement', 'date_evenement', 'id')
+
     uuid_bosquet_evenement = models.UUIDField(unique=True)
     uuid_verificateur = models.ForeignKey('Users', models.DO_NOTHING, db_column='uuid_verificateur', to_field='uuid_user', blank=True, null=True)
     uuid_operateur = models.ForeignKey('Users', models.DO_NOTHING, db_column='uuid_operateur', to_field='uuid_user', related_name='bosquetevenement_uuid_operateur_set', blank=True, null=True)
@@ -554,7 +577,9 @@ class BosquetEvenement(models.Model):
         db_table = 'bosquet_evenement'
 
 
-class BosquetEvenementDocument(models.Model):
+class BosquetEvenementDocument(ReferenceLabel, models.Model):
+    reference_fields = ('type_document', 'detail_autre', 'date_document', 'id')
+
     operateur_id = models.TextField(blank=True, null=True)
     c_com = models.ForeignKey('Communes', models.DO_NOTHING, db_column='c_com', to_field='c_com', blank=True, null=True)
     uuid_bosquet_evenement_doc = models.UUIDField(unique=True)
@@ -585,7 +610,9 @@ class BosquetGeomHistorique(models.Model):
         db_table = 'bosquet_geom_historique'
 
 
-class BosquetGps(models.Model):
+class BosquetGps(ReferenceLabel, models.Model):
+    reference_fields = ('code_bosquet', 'num_bosquet', 'id')
+
     uuid_bosquet_gps = models.UUIDField(unique=True)
     uuid_membre = models.ForeignKey('Membre', models.DO_NOTHING, db_column='uuid_membre', to_field='uuid_membre')
     uuid_operateur = models.ForeignKey('Users', models.DO_NOTHING, db_column='uuid_operateur', to_field='uuid_user', blank=True, null=True)
@@ -619,7 +646,9 @@ class BosquetPhotoDocument(models.Model):
         db_table = 'bosquet_photo_document'
 
 
-class BosquetSuivi(models.Model):
+class BosquetSuivi(ReferenceLabel, models.Model):
+    reference_fields = ('nom_proprietaire', 'date_suivi', 'id')
+
     uuid_bosquet_suivi = models.UUIDField(unique=True)
     uuid_bosquet_gps = models.ForeignKey(BosquetGps, models.DO_NOTHING, db_column='uuid_bosquet_gps', to_field='uuid_bosquet_gps')
     date_suivi = models.DateTimeField()
@@ -670,7 +699,7 @@ class BosquetSuivi(models.Model):
         db_table = 'bosquet_suivi'
 
 
-class CobeneficeArbres(models.Model):
+class CobeneficeArbres(NamedReferenceLabel, models.Model):
     nom = models.TextField()
     nom_malagasy = models.TextField(blank=True, null=True)
     uuid_cobenefice_arbre = models.UUIDField(unique=True)
@@ -691,6 +720,9 @@ class Communes(models.Model):
     class Meta:
         managed = False
         db_table = 'communes'
+
+    def __str__(self):
+        return f"{self.commune} ({self.district})"
 
 
 class DjangoAdminLog(models.Model):
@@ -738,7 +770,9 @@ class DjangoSession(models.Model):
         db_table = 'django_session'
 
 
-class EspecesArbres(models.Model):
+class EspecesArbres(ReferenceLabel, models.Model):
+    reference_fields = ('genre', 'espece', 'nom_vernaculaire', 'appellation_locale')
+
     genre = models.TextField(blank=True, null=True)
     espece = models.TextField(blank=True, null=True)
     nom_vernaculaire = models.TextField(blank=True, null=True)
@@ -765,7 +799,7 @@ class Formations(models.Model):
         db_table = 'formations'
 
 
-class Invasifs(models.Model):
+class Invasifs(NamedReferenceLabel, models.Model):
     nom = models.TextField()
     nom_malagasy = models.TextField(blank=True, null=True)
     uuid_invasif = models.UUIDField(unique=True)
@@ -775,7 +809,7 @@ class Invasifs(models.Model):
         db_table = 'invasifs'
 
 
-class LutteInvasifs(models.Model):
+class LutteInvasifs(NamedReferenceLabel, models.Model):
     nom = models.TextField()
     nom_malagasy = models.TextField(blank=True, null=True)
     uuid_lutte_invasif = models.UUIDField(unique=True)
@@ -785,7 +819,7 @@ class LutteInvasifs(models.Model):
         db_table = 'lutte_invasifs'
 
 
-class LutteNuisibles(models.Model):
+class LutteNuisibles(NamedReferenceLabel, models.Model):
     nom = models.TextField()
     nom_malagasy = models.TextField(blank=True, null=True)
     uuid_lutte_nuisible = models.UUIDField(unique=True)
@@ -795,7 +829,9 @@ class LutteNuisibles(models.Model):
         db_table = 'lutte_nuisibles'
 
 
-class Membre(models.Model):
+class Membre(ReferenceLabel, models.Model):
+    reference_fields = ('nom_prenom_membre', 'code_pg', 'id')
+
     uuid_membre = models.UUIDField(unique=True)
     c_com = models.ForeignKey(Communes, models.DO_NOTHING, db_column='c_com', to_field='c_com')
     uuid_operateur = models.ForeignKey('Users', models.DO_NOTHING, db_column='uuid_operateur', to_field='uuid_user', blank=True, null=True)
@@ -876,7 +912,9 @@ class MembreInscrit(models.Model):
         db_table = 'membre_inscrit'
 
 
-class MembreSuivi(models.Model):
+class MembreSuivi(ReferenceLabel, models.Model):
+    reference_fields = ('annee', 'date_suivi', 'id')
+
     uuid_membre_suivi = models.UUIDField(unique=True)
     operateur_id = models.TextField()
     c_com = models.ForeignKey(Communes, models.DO_NOTHING, db_column='c_com', to_field='c_com')
@@ -906,7 +944,7 @@ class MembreSuivi(models.Model):
         db_table = 'membre_suivi'
 
 
-class Nuisibles(models.Model):
+class Nuisibles(NamedReferenceLabel, models.Model):
     nom = models.TextField()
     nom_malagasy = models.TextField(blank=True, null=True)
     uuid_nuisible = models.UUIDField(unique=True)
@@ -933,7 +971,9 @@ class PaiementMembre(models.Model):
         db_table = 'paiement_membre'
 
 
-class PaiementPg(models.Model):
+class PaiementPg(ReferenceLabel, models.Model):
+    reference_fields = ('reference_facture', 'code_pg', 'nom_pg', 'date_paiement')
+
     uuid_paiement_pg = models.UUIDField(unique=True)
     uuid_pg = models.ForeignKey('PgInfos', models.DO_NOTHING, db_column='uuid_pg', to_field='uuid_pg')
     code_pg = models.TextField()
@@ -963,7 +1003,9 @@ class PaiementPgHistorique(models.Model):
         db_table = 'paiement_pg_historique'
 
 
-class PgDocument(models.Model):
+class PgDocument(ReferenceLabel, models.Model):
+    reference_fields = ('type_document', 'id')
+
     operateur_id = models.TextField()
     c_com = models.ForeignKey(Communes, models.DO_NOTHING, db_column='c_com', to_field='c_com')
     uuid_pg_document = models.UUIDField(unique=True)
@@ -987,7 +1029,9 @@ class PgGps(models.Model):
         db_table = 'pg_gps'
 
 
-class PgInfos(models.Model):
+class PgInfos(ReferenceLabel, models.Model):
+    reference_fields = ('code_pg', 'nom_pg', 'village')
+
     uuid_pg = models.UUIDField(unique=True)
     uuid_operateur = models.ForeignKey('Users', models.DO_NOTHING, db_column='uuid_operateur', to_field='uuid_user', blank=True, null=True)
     uuid_verificateur = models.ForeignKey('Users', models.DO_NOTHING, db_column='uuid_verificateur', to_field='uuid_user', related_name='pginfos_uuid_verificateur_set', blank=True, null=True)
@@ -1016,7 +1060,9 @@ class PgInfos(models.Model):
         db_table = 'pg_infos'
 
 
-class PgMembreEvenement(models.Model):
+class PgMembreEvenement(ReferenceLabel, models.Model):
+    reference_fields = ('operateur_id', 'id')
+
     operateur_id = models.TextField()
     c_com = models.ForeignKey(Communes, models.DO_NOTHING, db_column='c_com', to_field='c_com')
     uuid_membre_event = models.UUIDField(unique=True)
@@ -1027,7 +1073,9 @@ class PgMembreEvenement(models.Model):
         db_table = 'pg_membre_evenement'
 
 
-class PgNouveauMembre(models.Model):
+class PgNouveauMembre(ReferenceLabel, models.Model):
+    reference_fields = ('nom_membre', 'prenom_membre', 'code_pg', 'id')
+
     uuid_membre = models.UUIDField(unique=True)
     operateur_id = models.TextField(blank=True, null=True)
     c_com = models.ForeignKey(Communes, models.DO_NOTHING, db_column='c_com', to_field='c_com')
@@ -1085,7 +1133,9 @@ class PgPhotoDocument(models.Model):
         db_table = 'pg_photo_document'
 
 
-class PgStatutHistorique(models.Model):
+class PgStatutHistorique(ReferenceLabel, models.Model):
+    reference_fields = ('id', 'operateur_id')
+
     operateur_id = models.TextField()
     c_com = models.ForeignKey(Communes, models.DO_NOTHING, db_column='c_com', to_field='c_com')
     uuid_pg_historique = models.UUIDField(unique=True)
@@ -1132,7 +1182,9 @@ class PgSuivi(models.Model):
         db_table = 'pg_suivi'
 
 
-class PgSuiviAdmin(models.Model):
+class PgSuiviAdmin(ReferenceLabel, models.Model):
+    reference_fields = ('statut_validation', 'date_validation', 'id')
+
     operateur_id = models.TextField()
     c_com = models.ForeignKey(Communes, models.DO_NOTHING, db_column='c_com', to_field='c_com')
     uuid_suivi_admin = models.UUIDField(unique=True)
@@ -1303,7 +1355,7 @@ class PhotoPepiniereSuivi(models.Model):
         db_table = 'photo_pepiniere_suivi'
 
 
-class ProduitsArbres(models.Model):
+class ProduitsArbres(NamedReferenceLabel, models.Model):
     nom = models.TextField()
     nom_malagasy = models.TextField(blank=True, null=True)
     uuid_produit_arbre = models.UUIDField(unique=True)
@@ -1313,7 +1365,7 @@ class ProduitsArbres(models.Model):
         db_table = 'produits_arbres'
 
 
-class SolCouleurs(models.Model):
+class SolCouleurs(NamedReferenceLabel, models.Model):
     nom = models.TextField()
     nom_malagasy = models.TextField(blank=True, null=True)
     uuid_sol_couleur = models.UUIDField(unique=True)
@@ -1323,7 +1375,7 @@ class SolCouleurs(models.Model):
         db_table = 'sol_couleurs'
 
 
-class SolTypes(models.Model):
+class SolTypes(NamedReferenceLabel, models.Model):
     nom = models.TextField()
     nom_malagasy = models.TextField(blank=True, null=True)
     uuid_sol_type = models.UUIDField(unique=True)
@@ -1333,7 +1385,7 @@ class SolTypes(models.Model):
         db_table = 'sol_types'
 
 
-class SourcingGraines(models.Model):
+class SourcingGraines(NamedReferenceLabel, models.Model):
     nom = models.TextField()
     nom_malagasy = models.TextField(blank=True, null=True)
     uuid_graine = models.UUIDField(unique=True)
@@ -1343,7 +1395,7 @@ class SourcingGraines(models.Model):
         db_table = 'sourcing_graines'
 
 
-class SourcingPlants(models.Model):
+class SourcingPlants(NamedReferenceLabel, models.Model):
     nom = models.TextField()
     nom_malagasy = models.TextField(blank=True, null=True)
     uuid_plant = models.UUIDField(unique=True)
@@ -1353,7 +1405,7 @@ class SourcingPlants(models.Model):
         db_table = 'sourcing_plants'
 
 
-class Topographies(models.Model):
+class Topographies(NamedReferenceLabel, models.Model):
     nom = models.TextField()
     nom_malagasy = models.TextField(blank=True, null=True)
     uuid_topo = models.UUIDField(unique=True)
@@ -1373,8 +1425,14 @@ class TypeDocFoncier(models.Model):
         db_table = 'type_doc_foncier'
 
 
+
+
+
+
+
+
 class Users(AbstractBaseUser, PermissionsMixin):
-    uuid_user = models.UUIDField(primary_key=True, unique=True)
+    uuid_user = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     operateur_id = models.TextField(blank=True, null=True)
     c_com = models.ForeignKey(Communes, models.DO_NOTHING, db_column='c_com', to_field='c_com', blank=True, null=True)
     nom = models.TextField()
@@ -1413,10 +1471,11 @@ class Users(AbstractBaseUser, PermissionsMixin):
         return self.nom or ''
 
     def __str__(self):
-        return self.email
+        name = ' '.join(part for part in (self.prenom, self.nom) if part)
+        return f"{name} ({self.email})" if name else self.email
 
 
-class UtilisationArbres(models.Model):
+class UtilisationArbres(NamedReferenceLabel, models.Model):
     nom = models.TextField()
     nom_malagasy = models.TextField(blank=True, null=True)
     uuid_utilisation_arbre = models.UUIDField(unique=True)
@@ -1426,7 +1485,7 @@ class UtilisationArbres(models.Model):
         db_table = 'utilisation_arbres'
 
 
-class UtilisationSolBosquets(models.Model):
+class UtilisationSolBosquets(NamedReferenceLabel, models.Model):
     nom = models.TextField()
     nom_malagasy = models.TextField(blank=True, null=True)
     uuid_sol_use = models.UUIDField(unique=True)

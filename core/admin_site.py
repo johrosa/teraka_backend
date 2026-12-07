@@ -6,8 +6,15 @@ from django.urls import path, include
 from django.conf import settings
 from django.conf.urls.static import static
 
-# Importer le site admin personnalisé
-from core.admin_dashboard import teraka_admin
+class TerakaAdminSite(admin.AdminSite):
+    site_header = "Administration Teraka Platform"
+    site_title = "Teraka Admin"
+    index_title = "Administration Teraka"
+    site_url = None
+
+
+teraka_admin = TerakaAdminSite(name='teraka_admin')
+teraka_admin._registry.update(admin.site._registry)
 
 # Désenregistrer les modèles du site par défaut
 from django.apps import apps

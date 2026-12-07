@@ -42,8 +42,6 @@ from django.http import JsonResponse
 from django.views.static import serve
 import os
 
-# Importer le dashboard personnalisé et les vues RBAC
-from core.admin_dashboard import teraka_admin
 from core.admin import RBACImportView, RBACStatusView
 
 
@@ -85,8 +83,6 @@ urlpatterns = [
     path('admin/audit/', audit_log_view, name='audit_log'),
     path('api/audit/verify/', audit_hash_verify_view, name='audit_hash_verify'),
     
-    # Dashboard Teraka personnalisé
-    path('admin/dashboard/', teraka_admin.admin_view(teraka_admin.dashboard_view), name='teraka_dashboard'),
     path('admin/logout/', logout_view, name='admin_logout'),
     
     # Admin Django (doit être APRÈS nos routes pour ne pas les intercepter)

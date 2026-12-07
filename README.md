@@ -181,6 +181,19 @@ This ensures:
 
 **For deployment checklist, see:** [DEPLOYMENT_GROUPS_ROLES_SYNC.md](DEPLOYMENT_GROUPS_ROLES_SYNC.md)
 
+## Inspect the database schema
+
+Export the generated model definitions to a new file, then review and merge
+the relevant changes into `core/models.py`.
+
+```bash
+python manage.py export_db_models --output /tmp/teraka_db_models.py
+```
+
+The command refuses to overwrite existing files. Keep the custom `Users`
+model and its admin forms in source control. Shell redirection with `>`
+can truncate its destination before Django starts.
+
 ## Access URLs
 
 - Django admin: `http://localhost:8081/admin/`

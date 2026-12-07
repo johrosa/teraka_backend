@@ -495,7 +495,6 @@ def profile_view(request):
         quick_actions.extend([
             {'label': 'Changer le mot de passe', 'url': '/admin/password_change/', 'style': 'neutral'},
             {'label': 'Administration', 'url': '/admin/', 'style': 'primary'},
-            {'label': 'Dashboard Teraka', 'url': '/admin/dashboard/', 'style': 'blue'},
             {'label': 'RBAC', 'url': '/admin/rbac/', 'style': 'blue'},
             {'label': 'Audit log', 'url': '/admin/audit/', 'style': 'blue'},
         ])
@@ -604,7 +603,7 @@ class LoginForPostgrestView(TokenObtainPairView):
             Q(nom__iexact=username)
         ).first()
 
-        if not user or not user.is_active or not self.password_matches(password, user.password, check_password):
+        if not user or not user.is_active or not check_password(password, user.password):
             return Response(
                 {'detail': 'Aucun compte actif ne correspond aux identifiants fournis.'},
                 status=status.HTTP_401_UNAUTHORIZED,
@@ -624,14 +623,6 @@ class LoginForPostgrestView(TokenObtainPairView):
             'refresh': str(refresh),
             'access': str(refresh.access_token),
         })
-
-    def password_matches(self, raw_password, stored_password, check_password):
-        if not stored_password:
-            return False
-        if check_password(raw_password, stored_password):
-            return True
-        return raw_password == stored_password
-
 
 from django.conf import settings
 from django.http import HttpResponse, JsonResponse
