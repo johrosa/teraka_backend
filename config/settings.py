@@ -66,8 +66,7 @@ JAZZMIN_SETTINGS = {
     "search_model": ["core.Users"],
     "user_avatar": None,
     "topmenu_links": [
-        {"name": "Accueil plateforme", "url": "/"},
-        {"name": "Mon profil", "url": "/accounts/profile/"},
+        {"name": "Mon profil", "url": "/"},
         {"name": "RBAC", "url": "/admin/rbac/"},
         {"name": "Audit log", "url": "/admin/audit/"},
         {"name": "Support", "url": "https://www.teraka.org/", "new_window": True},
@@ -258,8 +257,9 @@ if 'CORS_ALLOWED_ORIGINS' in os.environ:
     ]
 CORS_ALLOW_CREDENTIALS = True
 
-LOGIN_REDIRECT_URL = '/accounts/profile/'
-LOGOUT_REDIRECT_URL = '/'
+LOGIN_URL = 'login'
+LOGIN_REDIRECT_URL = 'home'
+LOGOUT_REDIRECT_URL = 'login'
 
 # Internationalization
 # https://docs.djangoproject.com/en/6.0/topics/i18n/

@@ -15,10 +15,10 @@ Including another URLconf
     2. Add a URL to urlpatterns:  path('blog/', include('blog.urls'))
 """
 from django.contrib import admin
+from django.contrib.auth.views import LoginView
 from django.urls import path
 from rest_framework_simplejwt.views import TokenObtainPairView
 from core.views import (
-    home_page_view,
     profile_view,
     logout_view,
     LoginForPostgrestView,
@@ -67,7 +67,8 @@ urlpatterns = [
     # ============================================================================
     # HOME PAGE
     # ============================================================================
-    path('', home_page_view, name='home'),
+    path('', profile_view, name='home'),
+    path('accounts/login/', LoginView.as_view(redirect_authenticated_user=True), name='login'),
     path('accounts/profile/', profile_view, name='profile'),
     path('logout/', logout_view, name='logout'),
     
