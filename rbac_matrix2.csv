@@ -55,8 +55,7 @@ paiement_pg	R	-	R	RU	RUV	RU	RUD
 paiement_pg_historique	R	R	R	R	R	R	R
 paiement_membre	R	-	R	RU	RUV	RU	RUD
 audit_log	-	-	R	R	R	R	R
-audit_readable_view	R	R	R	R	R	R	R
-audit_diff_view	R	R	R	R	R	R	R
+audit_log_view	R	R	R	R	R	R	R
 communes	R	R	R	R	R	R	R
 especes_arbres	R	R	R	R	R	R	R
 invasifs	R	R	R	R	R	R	R

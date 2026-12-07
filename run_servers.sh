@@ -13,4 +13,4 @@ elif [ -d ".venv" ]; then
 fi
 
 # Lancer le script Python
-python run_servers.py "$@"
+python3 run_servers.py "$@"

@@ -1,5 +1,9 @@
-from django.contrib.gis import admin
+from django import forms
 from django.apps import apps
+from django.contrib.auth.admin import UserAdmin
+from django.contrib.auth.forms import BaseUserCreationForm, UserChangeForm
+from django.contrib.gis import admin
+from django.db import connection, models, transaction
 
 app_models = apps.get_app_config('core').get_models()
 
@@ -8,11 +12,11 @@ from core.models_rbac import (
     ADMIN_ALL_ACCESS_ROLES,
     DEFAULT_POSTGRES_ROLE_CODES,
     USER_ROLE_PERMISSION_ALIASES,
+    Role,
     UserRole,
     FieldMapping,
 )
-from core.models import Users
-from core.forms import UsersAdminForm
+from core.models import Communes, NamedReferenceLabel, ReferenceLabel, Users
 
 excluded_models = {UserRole, FieldMapping, Users}
 excluded_model_names = {
@@ -31,6 +35,9 @@ excluded_model_names = {
 
 def get_rbac_postgres_roles_from_db():
     roles = list(DEFAULT_POSTGRES_ROLE_CODES)
+    for code in Role.objects.values_list('code', flat=True):
+        if code not in roles:
+            roles.append(code)
 
     try:
         with connection.cursor() as cursor:
@@ -50,6 +57,46 @@ def get_rbac_postgres_roles_from_db():
 
     return roles
 
+class CommuneCodeChoiceField(forms.ModelChoiceField):
+    def clean(self, value):
+        commune = super().clean(value)
+        return commune.c_com if commune is not None else None
+
+
+class RelatedSelectionAdminMixin:
+    def get_autocomplete_fields(self, request):
+        fields = (
+            field.name
+            for field in self.model._meta.fields
+            if field.is_relation
+            and (
+                field.related_model is Users
+                or (
+                    issubclass(field.related_model, ReferenceLabel)
+                    and not issubclass(field.related_model, NamedReferenceLabel)
+                    and self.admin_site.is_registered(field.related_model)
+                )
+            )
+        )
+        return (*super().get_autocomplete_fields(request), *fields)
+
+    def formfield_for_dbfield(self, db_field, request, **kwargs):
+        if db_field.name == 'c_com' and db_field.model is not Communes:
+            communes = Communes.objects.using(kwargs.get('using')).only(
+                'c_com', 'commune', 'district'
+            ).order_by('commune', 'district', 'c_com')
+            if isinstance(db_field, models.IntegerField):
+                return CommuneCodeChoiceField(
+                    queryset=communes,
+                    to_field_name='c_com',
+                    label='Commune',
+                    required=not db_field.blank,
+                    help_text=db_field.help_text,
+                )
+            kwargs.update(queryset=communes, label='Commune')
+        return super().formfield_for_dbfield(db_field, request, **kwargs)
+
+
 for model in app_models:
     if model in excluded_models:
         continue
@@ -61,9 +108,10 @@ for model in app_models:
     try:
         # On crée une classe qui hérite de GISModelAdmin
         @admin.register(model)
-        class DynamicGeoAdmin(admin.GISModelAdmin):
-            list_display = [field.attname for field in model._meta.fields]
+        class DynamicGeoAdmin(RelatedSelectionAdminMixin, admin.GISModelAdmin):
+            list_display = [field.name for field in model._meta.fields]
             list_select_related = False
+            search_fields = getattr(model, 'reference_fields', ())
 
             # Paramètres pour forcer l'affichage de la carte
             gis_widget_kwargs = {
@@ -78,9 +126,43 @@ for model in app_models:
         pass
 
 
+
+
+
+
+def choix_roles():
+    with connection.cursor() as cursor:
+        cursor.execute("""
+            SELECT unnest(enum_range((NULL::public.users).role))::text
+        """)
+        return [("", "---------")] + [
+            (role, role) for (role,) in cursor.fetchall()
+        ]
+
+
+
+
+
+
+
+
+class UsersCreationForm(BaseUserCreationForm):
+    class Meta:
+        model = Users
+        fields = ('email',)
+
+
+class UsersChangeForm(UserChangeForm):
+    class Meta:
+        model = Users
+        fields = '__all__'
+
+
 @admin.register(Users)
-class UsersAdmin(admin.ModelAdmin):
-    form = UsersAdminForm
+class UsersAdmin(RelatedSelectionAdminMixin, UserAdmin):
+    add_form = UsersCreationForm
+    form = UsersChangeForm
+    filter_horizontal = ()
     list_display = [
         'email',
         'nom',
@@ -95,25 +177,13 @@ class UsersAdmin(admin.ModelAdmin):
     list_filter = ['role', 'is_active', 'is_staff', 'is_superuser', 'genre']
     search_fields = ['email', 'nom', 'prenom', 'operateur_id', 'num_tel']
     ordering = ['email']
-    readonly_fields = ['last_login']
+    readonly_fields = ['uuid_user', 'last_login']
     exclude = ['groups', 'user_permissions']
 
-    fieldsets = (
-        ('Identite', {
-            'fields': (
-                'uuid_user',
-                'email',
-                'password',
-                'new_password',
-                'nom',
-                'prenom',
-                'num_tel',
-                'genre',
-                'annee_naissance',
-                'adresse',
-                'photo',
-            )
-        }),
+    identity_fields = (
+        'nom', 'prenom', 'num_tel', 'genre', 'annee_naissance', 'adresse', 'photo',
+    )
+    account_fieldsets = (
         ('Affectation', {
             'fields': ('operateur_id', 'c_com', 'role')
         }),
@@ -125,6 +195,24 @@ class UsersAdmin(admin.ModelAdmin):
             'classes': ('collapse',),
         }),
     )
+    fieldsets = (
+        ('Identite', {
+            'fields': ('uuid_user', 'email', 'password', *identity_fields)
+        }),
+        *account_fieldsets,
+    )
+    add_fieldsets = (
+        ('Identite', {
+            'fields': ('email', 'password1', 'password2', *identity_fields)
+        }),
+        *account_fieldsets,
+    )
+
+    def formfield_for_dbfield(self, db_field, request, **kwargs):
+        if db_field.name == "role":
+            return forms.ChoiceField(label="Rôle", choices=choix_roles)
+
+        return super().formfield_for_dbfield(db_field, request, **kwargs)
 
 
 @admin.register(FieldMapping)
@@ -148,9 +236,8 @@ class FieldMappingAdmin(admin.ModelAdmin):
 
 import pandas as pd
 from io import BytesIO, TextIOWrapper
-from django import forms
 from django.contrib import admin, messages
-from django.db import connection, transaction
+import os
 from django.shortcuts import render, redirect
 from django.urls import path
 from django.utils.decorators import method_decorator
@@ -251,6 +338,24 @@ class RBACImportView(View):
             matrix_roles = [role for role in roles if role in df.columns]
 
             with transaction.atomic(), connection.cursor() as cursor:
+                quote = connection.ops.quote_name
+                # The current Compose stack uses the same login for Django and PostgREST.
+                login_role = os.environ.get('POSTGREST_AUTHENTICATOR_ROLE', '') or connection.settings_dict['USER']
+                cursor.execute("SELECT 1 FROM pg_roles WHERE rolname = %s", [login_role])
+                if not cursor.fetchone():
+                    raise ValueError(f"Compte PostgreSQL PostgREST absent : {login_role}")
+                # Validate every table before resetting any permissions.
+                tables = {}
+                for value in df['Table']:
+                    table = str(value).strip()
+                    if not table or table == 'nan':
+                        continue
+                    name = table.removeprefix('public.')
+                    cursor.execute("SELECT c.relname FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='public' AND c.relname=%s AND c.relkind IN ('r','p','v','m','f')", [name])
+                    row = cursor.fetchone()
+                    if not row:
+                        raise ValueError(f"Table public inconnue : {table}")
+                    tables[table] = 'public.' + quote(row[0])
                 # ÉTAPE 0 : CRÉATION AUTOMATIQUE DES RÔLES
                 # Les imports RBAC concurrents partagent le même verrou jusqu'au commit.
                 cursor.execute("SELECT pg_advisory_xact_lock(72442, 1)")
@@ -259,24 +364,28 @@ class RBACImportView(View):
                     exists = cursor.fetchone()
 
                     if not exists:
-                        cursor.execute(f'CREATE ROLE "{role}" NOLOGIN;')
+                        cursor.execute(f'CREATE ROLE {quote(role)} NOLOGIN;')
 
-                    cursor.execute(f'GRANT "{role}" TO authenticator;')
+                    if role != login_role:
+                        cursor.execute(f'GRANT {quote(role)} TO {quote(login_role)};')
+                    cursor.execute(f'GRANT USAGE ON SCHEMA public TO {quote(role)};')
 
                 for enum_role, source_role in USER_ROLE_PERMISSION_ALIASES.items():
                     if enum_role in roles and source_role in roles:
-                        cursor.execute(f'GRANT "{source_role}" TO "{enum_role}";')
+                        cursor.execute(f'GRANT {quote(source_role)} TO {quote(enum_role)};')
 
                 # ÉTAPE 1 : NETTOYAGE
                 for role in roles:
-                    cursor.execute(f'REVOKE ALL PRIVILEGES ON ALL TABLES IN SCHEMA public FROM "{role}";')
-                    cursor.execute(f'REVOKE ALL PRIVILEGES ON ALL SEQUENCES IN SCHEMA public FROM "{role}";')
+                    cursor.execute(f'REVOKE ALL PRIVILEGES ON ALL TABLES IN SCHEMA public FROM {quote(role)};')
+                    cursor.execute(f'REVOKE ALL PRIVILEGES ON ALL SEQUENCES IN SCHEMA public FROM {quote(role)};')
 
                 # ÉTAPE 2 : APPLICATION DE LA MATRICE
                 for _, row in df.iterrows():
                     table_name = str(row['Table']).strip()
                     if not table_name or table_name == 'nan':
                         continue
+
+                    table_name = tables[table_name]
 
                     for role in matrix_roles:
                         perms = str(row[role]).strip()
@@ -294,28 +403,28 @@ class RBACImportView(View):
                             actions.append("DELETE")
 
                         if actions:
-                            cursor.execute(f'GRANT {", ".join(actions)} ON TABLE {table_name} TO "{role}";')
+                            cursor.execute(f'GRANT {", ".join(actions)} ON TABLE {table_name} TO {quote(role)};')
                             if 'C' in perms:
                                 cursor.execute(
-                                    f'GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO "{role}";')
+                                    f'GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO {quote(role)};')
 
                         if 'V' in perms:
                             # Vérifier si la colonne "status_validation" existe
                             cursor.execute("""
                                 SELECT 1 FROM information_schema.columns 
-                                WHERE table_name = %s AND column_name = 'status_validation'
-                            """, [table_name])
+                                WHERE table_schema = 'public' AND table_name = %s AND column_name = 'status_validation'
+                            """, [str(row['Table']).strip().removeprefix('public.')])
 
                             if cursor.fetchone():
-                                cursor.execute(f'GRANT UPDATE (status_validation) ON TABLE {table_name} TO "{role}";')
+                                cursor.execute(f'GRANT UPDATE (status_validation) ON TABLE {table_name} TO {quote(role)};')
                             else:
                                 print(f"[AVERTISSEMENT] Colonne 'status_validation' non trouvée dans la table '{table_name}' - permission V ignorée pour le rôle '{role}'")
 
                 for role in ADMIN_ALL_ACCESS_ROLES:
                     if role in roles:
-                        cursor.execute(f'GRANT USAGE ON SCHEMA public TO "{role}";')
-                        cursor.execute(f'GRANT ALL PRIVILEGES ON ALL TABLES IN SCHEMA public TO "{role}";')
-                        cursor.execute(f'GRANT ALL PRIVILEGES ON ALL SEQUENCES IN SCHEMA public TO "{role}";')
+                        cursor.execute(f'GRANT USAGE ON SCHEMA public TO {quote(role)};')
+                        cursor.execute(f'GRANT ALL PRIVILEGES ON ALL TABLES IN SCHEMA public TO {quote(role)};')
+                        cursor.execute(f'GRANT ALL PRIVILEGES ON ALL SEQUENCES IN SCHEMA public TO {quote(role)};')
 
             messages.success(request, "✅ Roles créés/vérifiés et matrice appliquée.")
             return redirect('/admin/')
@@ -382,7 +491,7 @@ class RBACStatusView(View):
 
 
 @admin.register(UserRole)
-class UserRoleAdmin(admin.ModelAdmin):
+class UserRoleAdmin(RelatedSelectionAdminMixin, admin.ModelAdmin):
     list_display = ['user', 'role', 'get_role_description', 'created_at', 'updated_at', 'is_active_user']
     list_filter = ['role', 'created_at', 'updated_at', 'user__is_active']
     search_fields = ['user__email', 'user__nom', 'user__prenom']

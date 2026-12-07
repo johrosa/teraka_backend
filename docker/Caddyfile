@@ -1,0 +1,11 @@
+{$HTTPS_DOMAIN} {
+    handle /static/* {
+        root * /srv
+        file_server
+    }
+    handle {
+        reverse_proxy backend:8050 {
+            header_up X-Forwarded-Proto {scheme}
+        }
+    }
+}

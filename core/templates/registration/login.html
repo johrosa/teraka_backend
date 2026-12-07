@@ -1,0 +1,27 @@
+{% extends "registration/base.html" %}
+
+{% block title %}Connexion | Teraka{% endblock %}
+
+{% block content %}
+    <h1 class="h5 mb-3">Connexion</h1>
+    <form method="post">
+        {% csrf_token %}
+        {% if form.non_field_errors %}
+            <div class="alert alert-danger" role="alert">{{ form.non_field_errors }}</div>
+        {% endif %}
+        <div class="mb-3">
+            <label class="form-label" for="id_username">Adresse e-mail</label>
+            <input class="form-control" type="email" id="id_username" name="username"
+                   value="{{ form.username.value|default_if_none:'' }}" autocomplete="username" required autofocus>
+            {{ form.username.errors }}
+        </div>
+        <div class="mb-3">
+            <label class="form-label" for="id_password">Mot de passe</label>
+            <input class="form-control" type="password" id="id_password" name="password"
+                   autocomplete="current-password" required>
+            {{ form.password.errors }}
+        </div>
+        <input type="hidden" name="next" value="{{ next }}">
+        <button type="submit" class="btn btn-primary w-100">Se connecter</button>
+    </form>
+{% endblock %}

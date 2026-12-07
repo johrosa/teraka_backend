@@ -1,0 +1,29 @@
+# Usage: docker compose -f docker-compose.prod.yml -f docker-compose.https.yml up -d --build
+# Requires Docker Compose >= 2.24.4 for !override.
+services:
+  backend:
+    environment:
+      DJANGO_SETTINGS_MODULE: https_settings
+      ENV: production
+      DEBUG: "False"
+      HTTPS_DOMAIN: ${HTTPS_DOMAIN:?Definir HTTPS_DOMAIN dans .env sans https://}
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-}
+    ports: !override
+      - "127.0.0.1:${DJANGO_PORT:-8050}:8050"
+
+  gateway:
+    image: caddy:2-alpine
+    environment:
+      HTTPS_DOMAIN: ${HTTPS_DOMAIN:?Definir HTTPS_DOMAIN dans .env sans https://}
+    ports: !override
+      - "80:80"
+      - "443:443"
+    volumes: !override
+      - ./docker/Caddyfile:/etc/caddy/Caddyfile:ro
+      - static_data:/srv/static:ro
+      - caddy_data:/data
+      - caddy_config:/config
+
+volumes:
+  caddy_data:
+  caddy_config:

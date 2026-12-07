@@ -66,9 +66,7 @@ JAZZMIN_SETTINGS = {
     "search_model": ["core.Users"],
     "user_avatar": None,
     "topmenu_links": [
-        {"name": "Accueil plateforme", "url": "/"},
-        {"name": "Mon profil", "url": "/accounts/profile/"},
-        {"name": "Dashboard Teraka", "url": "/admin/dashboard/"},
+        {"name": "Mon profil", "url": "/"},
         {"name": "RBAC", "url": "/admin/rbac/"},
         {"name": "Audit log", "url": "/admin/audit/"},
         {"name": "Support", "url": "https://www.teraka.org/", "new_window": True},
@@ -259,8 +257,9 @@ if 'CORS_ALLOWED_ORIGINS' in os.environ:
     ]
 CORS_ALLOW_CREDENTIALS = True
 
-LOGIN_REDIRECT_URL = '/accounts/profile/'
-LOGOUT_REDIRECT_URL = '/'
+LOGIN_URL = 'login'
+LOGIN_REDIRECT_URL = 'home'
+LOGOUT_REDIRECT_URL = 'login'
 
 # Internationalization
 # https://docs.djangoproject.com/en/6.0/topics/i18n/
@@ -342,5 +341,5 @@ DEFAULT_FROM_EMAIL = os.environ.get('DEFAULT_FROM_EMAIL', EMAIL_HOST_USER or 'we
 
 # Augmenter la limite de taille pour les requêtes POST/PUT (ex: migration de données)
 # La valeur par défaut est 2.5MB, ce qui est souvent insuffisant.
-DATA_UPLOAD_MAX_MEMORY_SIZE = 50 * 1024 * 1024  # 50 MB
-FILE_UPLOAD_MAX_MEMORY_SIZE = 50 * 1024 * 1024  # 50 MB
+DATA_UPLOAD_MAX_MEMORY_SIZE = 100 * 1024 * 1024  # 50 MB
+FILE_UPLOAD_MAX_MEMORY_SIZE = 100 * 1024 * 1024  # 50 MB

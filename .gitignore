@@ -13,3 +13,11 @@ qgis_help.txt
 # local database backups
 /backups/
 /logs/
+
+# Local secrets and generated deployment artifacts
+.env
+.env.*
+!.env.example
+.venv/
+api/postgrest
+rbac-fixes.patch

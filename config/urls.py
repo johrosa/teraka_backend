@@ -15,10 +15,10 @@ Including another URLconf
     2. Add a URL to urlpatterns:  path('blog/', include('blog.urls'))
 """
 from django.contrib import admin
+from django.contrib.auth.views import LoginView
 from django.urls import path
 from rest_framework_simplejwt.views import TokenObtainPairView
 from core.views import (
-    home_page_view,
     profile_view,
     logout_view,
     LoginForPostgrestView,
@@ -42,8 +42,6 @@ from django.http import JsonResponse
 from django.views.static import serve
 import os
 
-# Importer le dashboard personnalisé et les vues RBAC
-from core.admin_dashboard import teraka_admin
 from core.admin import RBACImportView, RBACStatusView
 
 
@@ -69,7 +67,8 @@ urlpatterns = [
     # ============================================================================
     # HOME PAGE
     # ============================================================================
-    path('', home_page_view, name='home'),
+    path('', profile_view, name='home'),
+    path('accounts/login/', LoginView.as_view(redirect_authenticated_user=True), name='login'),
     path('accounts/profile/', profile_view, name='profile'),
     path('logout/', logout_view, name='logout'),
     
@@ -85,8 +84,6 @@ urlpatterns = [
     path('admin/audit/', audit_log_view, name='audit_log'),
     path('api/audit/verify/', audit_hash_verify_view, name='audit_hash_verify'),
     
-    # Dashboard Teraka personnalisé
-    path('admin/dashboard/', teraka_admin.admin_view(teraka_admin.dashboard_view), name='teraka_dashboard'),
     path('admin/logout/', logout_view, name='admin_logout'),
     
     # Admin Django (doit être APRÈS nos routes pour ne pas les intercepter)

@@ -11,15 +11,18 @@ os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'config.settings')
 django.setup()
 
 from django.db import connection
+from core.models_rbac import DEFAULT_POSTGRES_ROLE_CODES, Role
 
 def check_rbac_status():
     """Vérifie l'état des rôles et permissions RBAC"""
     print("🔍 VÉRIFICATION DES RÔLES ET PERMISSIONS RBAC")
     print("=" * 70)
     
-    roles_attendus = ["Expansion_L1", "Expansion_L2", "MRV_L1", "MRV_L2", "MRV_L3", "Admin_L1", "Admin_L2"]
+    roles_attendus = sorted(set(DEFAULT_POSTGRES_ROLE_CODES) | set(Role.objects.values_list('code', flat=True)))
     
     with connection.cursor() as cursor:
+        cursor.execute("SELECT rolname FROM pg_roles WHERE rolname = ANY(%s)", [roles_attendus])
+        roles_existants = {row[0] for row in cursor.fetchall()}
         # ÉTAPE 1 : Vérifier les rôles
         print("\n📋 ÉTAPE 1 : RÔLES EXISTANTS")
         print("-" * 70)
@@ -35,6 +38,8 @@ def check_rbac_status():
         print("-" * 70)
         
         for role in roles_attendus:
+            if role not in roles_existants:
+                continue
             print(f"\n  Role: {role}")
             
             # Obtenir les permissions du rôle
@@ -42,19 +47,19 @@ def check_rbac_status():
                 SELECT 
                     tablename,
                     CASE 
-                        WHEN has_table_privilege(%s, tablename, 'SELECT') THEN 'R'
+                        WHEN has_table_privilege(%s, format('%I.%I', schemaname, tablename), 'SELECT') THEN 'R'
                         ELSE '-'
                     END AS read,
                     CASE 
-                        WHEN has_table_privilege(%s, tablename, 'INSERT') THEN 'C'
+                        WHEN has_table_privilege(%s, format('%I.%I', schemaname, tablename), 'INSERT') THEN 'C'
                         ELSE '-'
                     END AS create,
                     CASE 
-                        WHEN has_table_privilege(%s, tablename, 'UPDATE') THEN 'U'
+                        WHEN has_table_privilege(%s, format('%I.%I', schemaname, tablename), 'UPDATE') THEN 'U'
                         ELSE '-'
                     END AS update,
                     CASE 
-                        WHEN has_table_privilege(%s, tablename, 'DELETE') THEN 'D'
+                        WHEN has_table_privilege(%s, format('%I.%I', schemaname, tablename), 'DELETE') THEN 'D'
                         ELSE '-'
                     END AS delete
                 FROM pg_tables
@@ -96,14 +101,14 @@ def check_rbac_status():
         
         if tables_with_validation:
             for role in roles_attendus:
+                if role not in roles_existants:
+                    continue
                 print(f"\n  Role: {role}")
                 
                 has_perms = False
                 for table_name in tables_with_validation:
                     # Vérifier si le rôle a la permission UPDATE sur cette colonne
-                    cursor.execute(f"""
-                        SELECT has_column_privilege(%s, '{table_name}'::regclass, 'status_validation', 'UPDATE')
-                    """, [role])
+                    cursor.execute("SELECT has_column_privilege(%s, to_regclass(%s), %s, %s)", [role, connection.ops.quote_name("public") + "." + connection.ops.quote_name(table_name), "status_validation", "UPDATE"])
                     
                     has_perm = cursor.fetchone()[0]
                     if has_perm:
@@ -119,30 +124,14 @@ def check_rbac_status():
         print("\n\n📊 RÉSUMÉ")
         print("-" * 70)
         
-        cursor.execute("""
-            SELECT COUNT(DISTINCT rolname) 
-            FROM pg_roles 
-            WHERE rolname IN ('Expansion_L1', 'Expansion_L2', 'MRV_L1', 'MRV_L2', 'MRV_L3', 'Admin_L1', 'Admin_L2')
-        """)
-        role_count = cursor.fetchone()[0]
-        print(f"  Rôles créés : {role_count}/7")
-        
-        # Vérifier authenticator
-        cursor.execute("SELECT 1 FROM pg_roles WHERE rolname = 'authenticator'")
-        auth_exists = cursor.fetchone()
-        print(f"  Rôle authenticator : {'✅ Existe' if auth_exists else '❌ Manquant'}")
-        
-        # Vérifier les membres
-        cursor.execute("""
-            SELECT COUNT(*) 
-            FROM pg_auth_members
-            WHERE roleid IN (
-                SELECT oid FROM pg_roles WHERE rolname IN ('Expansion_L1', 'Expansion_L2', 'MRV_L1', 'MRV_L2', 'MRV_L3', 'Admin_L1', 'Admin_L2')
-            )
-        """)
-        member_count = cursor.fetchone()[0]
-        print(f"  Memberships configurés : {member_count}")
-        
+        print(f"  Rôles créés : {len(roles_existants)}/{len(roles_attendus)}")
+        login_role = os.environ.get('POSTGREST_AUTHENTICATOR_ROLE', '') or connection.settings_dict['USER']
+        print(f"  Compte de connexion PostgREST : {login_role}")
+        for role in sorted(roles_existants):
+            cursor.execute("SELECT pg_has_role(%s, %s, 'USAGE')", [login_role, role])
+            member = cursor.fetchone()[0]
+            print(f"  {login_role} → {role} : {'accessible' if member else 'à vérifier (appartenance/SET ROLE)'}")
+
         print("\n" + "=" * 70)
         print("✅ Diagnostic terminé")
 

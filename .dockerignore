@@ -27,3 +27,15 @@ build
 *.pot
 *.mo
 .cache
+
+.env.*
+!.env.example
+.aws
+.codex
+.agents
+backups/
+logs/
+core/staticfiles/
+api/postgrest
+api/postgrest.exe
+api/postgrest.generated.*.conf

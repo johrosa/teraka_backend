@@ -1,48 +1,38 @@
-version: '3.9'
-
-# Uses the existing PostgreSQL container (DB_HOST defaults to postgresql).
-# Connect it to DOCKER_NETWORK before starting these services; see README.md.
+# Environment-based configuration for Teraka deployment
 # Load from .env file: docker compose --env-file .env -f docker-compose.prod.yml up
 # Or set ENV vars: export DB_PASSWORD=secure; docker compose up
 
 services:
   postgrest:
+    restart: unless-stopped
     image: postgrest/postgrest:latest
     container_name: teraka_postgrest
     # Support both config file and environment variable overrides
     # Priority: env vars (if set) > config file > defaults
-    volumes:
-      - ./api/postgrest.conf:/etc/postgrest/postgrest.conf:ro
     environment:
       # Database connection (override via env var if needed)
-      PGRST_DB_URI: postgres://${DB_USER:-postgres}:${DB_PASSWORD:-admin}@${DB_HOST:-postgresql}:${DB_PORT:-5432}/${DB_NAME:-teraka}
+      PGRST_DB_URI: postgres://${DB_USER:-postgres}:${DB_PASSWORD:?Definir DB_PASSWORD dans .env}@${DB_HOST:-postgresql}:${DB_PORT:-5432}/${DB_NAME:-teraka}
       PGRST_DB_SCHEMAS: ${POSTGREST_DB_SCHEMA:-public}
       PGRST_DB_ANON_ROLE: ${POSTGREST_DB_ANON_ROLE:-web_anon}
-      
+
       # Server configuration
       PGRST_SERVER_HOST: ${POSTGREST_SERVER_HOST:-0.0.0.0}
-      PGRST_SERVER_PORT: ${POSTGREST_PORT:-3050}
+      PGRST_SERVER_PORT: 3000
       PGRST_ADMIN_SERVER_HOST: "127.0.0.1"
       PGRST_ADMIN_SERVER_PORT: 3001
-      
+
       # JWT secret (change this in production!)
-      PGRST_JWT_SECRET: ${DJANGO_SECRET_KEY:-change-me-in-production-at-least-32-chars}
-      
+      PGRST_JWT_SECRET: ${DJANGO_SECRET_KEY:?Definir DJANGO_SECRET_KEY dans .env}
+
       # API limits
       PGRST_MAX_ROWS: ${POSTGREST_MAX_ROWS:-5000}
-    command: ["/etc/postgrest/postgrest.conf"]
     ports:
-      - "${POSTGREST_PORT:-3050}:${POSTGREST_PORT:-3050}"
+      - "127.0.0.1:${POSTGREST_PORT:-3050}:3000"
     networks:
       - teraka_network
-    healthcheck:
-      test: ["CMD", "postgrest", "--ready", "/etc/postgrest/postgrest.conf"]
-      interval: 10s
-      timeout: 5s
-      retries: 5
-      start_period: 30s
 
   backend:
+    restart: unless-stopped
     build:
       context: .
       dockerfile: Dockerfile
@@ -51,46 +41,47 @@ services:
       # Environment type
       ENV: ${ENV:-production}
       DEBUG: ${DEBUG:-False}
-      DJANGO_PORT: ${DJANGO_PORT:-8050}
+      DJANGO_PORT: 8050
       POSTGREST_PORT: ${POSTGREST_PORT:-3050}
-      POSTGRES_PORT: ${POSTGRES_PORT:-5432}
+      POSTGRES_PORT: ${POSTGRES_PORT:-5433}
       ADMINER_PORT: ${ADMINER_PORT:-8080}
-      
+
       # Database
-      DATABASE_URL: "postgres://${DB_USER:-postgres}:${DB_PASSWORD:-admin}@${DB_HOST:-postgresql}:${DB_PORT:-5432}/${DB_NAME:-teraka}"
-      
+      DATABASE_URL: "postgres://${DB_USER:-postgres}:${DB_PASSWORD:?Definir DB_PASSWORD dans .env}@${DB_HOST:-postgresql}:${DB_PORT:-5432}/${DB_NAME:-teraka}"
+
       # Django security
-      DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:-change-me-in-production-at-least-32-chars}
+      DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:?Definir DJANGO_SECRET_KEY dans .env}
       ALLOWED_HOSTS: ${ALLOWED_HOSTS:-localhost,127.0.0.1}
-      
+
       # API endpoints
-      POSTGREST_UPSTREAM: "http://postgrest:${POSTGREST_PORT:-3050}"
+      POSTGREST_UPSTREAM: "http://postgrest:3000"
       POSTGREST_MAX_ROWS: ${POSTGREST_MAX_ROWS:-5000}
       API_TIMEOUT: ${API_TIMEOUT:-30}
-      
+
       # CORS settings
       CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost:${POSTGREST_PORT:-3050},http://localhost:${DJANGO_PORT:-8050}}
     ports:
-      - "${DJANGO_PORT:-8050}:${DJANGO_PORT:-8050}"
+      - "${DJANGO_PORT:-8050}:8050"
     volumes:
-      - ./:/app
-      - ./logs:/app/logs
-      - ./media:/app/media
-      - ./staticfiles:/app/staticfiles
+      - media_data:/app/media
+      - static_data:/app/core/staticfiles
     depends_on:
       postgrest:
-        condition: service_healthy
+        condition: service_started
     networks:
       - teraka_network
     # Use gunicorn in production, fallback to runserver for development
     command: >
-      sh -c 'if [ "$$ENV" = "production" ]; then
+      sh -c 'python manage.py collectstatic --noinput && if [ "$$ENV" = "production" ]; then
         exec gunicorn config.wsgi:application --bind=0.0.0.0:$$DJANGO_PORT --workers=${DJANGO_WORKERS:-4} --timeout=${DJANGO_TIMEOUT:-120}
       else
         exec python manage.py runserver 0.0.0.0:$$DJANGO_PORT
       fi'
 
   postgres_backup:
+    profiles: [backups]
+    healthcheck:
+      disable: true
     build:
       context: .
       dockerfile: Dockerfile
@@ -98,14 +89,14 @@ services:
     environment:
       ENV: ${ENV:-production}
       DEBUG: ${DEBUG:-False}
-      DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:-change-me-in-production-at-least-32-chars}
+      DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:?Definir DJANGO_SECRET_KEY dans .env}
       ALLOWED_HOSTS: ${ALLOWED_HOSTS:-localhost,127.0.0.1}
-      DATABASE_URL: "postgres://${DB_USER:-postgres}:${DB_PASSWORD:-admin}@${DB_HOST:-postgresql}:${DB_PORT:-5432}/${DB_NAME:-teraka}"
+      DATABASE_URL: "postgres://${DB_USER:-postgres}:${DB_PASSWORD:?Definir DB_PASSWORD dans .env}@${DB_HOST:-postgresql}:${DB_PORT:-5432}/${DB_NAME:-teraka}"
       PGHOST: ${DB_HOST:-postgresql}
       PGPORT: ${DB_PORT:-5432}
       PGDATABASE: ${DB_NAME:-teraka}
       PGUSER: ${DB_USER:-postgres}
-      PGPASSWORD: ${DB_PASSWORD:-admin}
+      PGPASSWORD: ${DB_PASSWORD:?Definir DB_PASSWORD dans .env}
       BACKUP_DIR: /backups
       BACKUP_PREFIX: ${BACKUP_PREFIX:-teraka}
       BACKUP_RETENTION_DAYS: ${BACKUP_RETENTION_DAYS:-90}
@@ -122,7 +113,6 @@ services:
       EMAIL_HOST_PASSWORD: ${EMAIL_HOST_PASSWORD:-}
       DEFAULT_FROM_EMAIL: ${DEFAULT_FROM_EMAIL:-webmaster@localhost}
     volumes:
-      - ./:/app
       - ./backups:/backups
     networks:
       - teraka_network
@@ -130,16 +120,34 @@ services:
     command: sh scripts/backup_scheduler.sh
 
   adminer:
+    profiles: [tools]
     image: adminer:latest
     container_name: teraka_adminer
     ports:
-      - "${ADMINER_PORT:-8080}:8080"
+      - "127.0.0.1:${ADMINER_PORT:-8080}:8080"
     networks:
       - teraka_network
     environment:
       ADMINER_DEFAULT_SERVER: ${DB_HOST:-postgresql}
 
+  gateway:
+    restart: unless-stopped
+    image: nginx:stable-alpine
+    ports:
+      - "${HTTP_PORT:-8081}:80"
+    volumes:
+      - ./docker/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+      - static_data:/usr/share/nginx/html/static:ro
+    depends_on:
+      - backend
+    networks:
+      - teraka_network
+
 networks:
   teraka_network:
     external: true
     name: ${DOCKER_NETWORK:-teraka_network}
+
+volumes:
+  static_data:
+  media_data:
