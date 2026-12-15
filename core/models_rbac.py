@@ -22,6 +22,9 @@ USER_ENUM_POSTGRES_ROLES = [
     ('OP_SAISIE', 'Enum users.role OP_SAISIE - inherits from Expansion_L1', 1),
     ('FINANCE', 'Enum users.role FINANCE - inherits from Admin_L1', 1),
     ('QUANTIFICATEUR', 'Enum users.role QUANTIFICATEUR - inherits from MRV_L2', 2),
+    # Module Voucher (api-expansion) : lecture seule des données de la plateforme.
+    ('CONTROLEUR_INTERNE', 'Enum users.role CONTROLEUR_INTERNE - inherits from MRV_L1', 1),
+    ('COFONDATEUR', 'Enum users.role COFONDATEUR - inherits from MRV_L1', 1),
 ]
 
 USER_ROLE_PERMISSION_ALIASES = {
@@ -30,6 +33,8 @@ USER_ROLE_PERMISSION_ALIASES = {
     'OP_SAISIE': 'Expansion_L1',
     'FINANCE': 'Admin_L1',
     'QUANTIFICATEUR': 'MRV_L2',
+    'CONTROLEUR_INTERNE': 'MRV_L1',
+    'COFONDATEUR': 'MRV_L1',
 }
 
 ADMIN_ALL_ACCESS_ROLES = {'ADMIN'}
