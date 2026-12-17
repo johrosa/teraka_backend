@@ -158,13 +158,15 @@ ROOT_URLCONF = 'config.urls'
 TEMPLATES = [
     {
         'BACKEND': 'django.template.backends.django.DjangoTemplates',
-        'DIRS': [],
+        # Avant jazzmin, qui passe sinon devant core/templates (INSTALLED_APPS).
+        'DIRS': [BASE_DIR / 'core/templates'],
         'APP_DIRS': True,
         'OPTIONS': {
             'context_processors': [
                 'django.template.context_processors.request',
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
+                'core.context_processors.portail',
             ],
         },
     },
@@ -173,6 +175,9 @@ TEMPLATES = [
 WSGI_APPLICATION = 'config.wsgi.application'
 
 AUTH_USER_MODEL = 'core.Users'
+
+# Portail (front-gateway) : destination du logo TERAKA.
+GATEWAY_URL = os.environ.get('GATEWAY_URL', 'http://localhost:3003')
 
 
 # Database

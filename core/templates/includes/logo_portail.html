@@ -1,0 +1,19 @@
+{# Jazzmin ne permet pas de régler le lien de son logo : il mène ici au portail. #}
+<script>
+    document.addEventListener("DOMContentLoaded", () => {
+        const portail = "{{ GATEWAY_URL|escapejs }}";
+        const titre = "Retour au portail";
+
+        // Barre latérale de l'administration.
+        const logo = document.getElementById("jazzy-logo");
+        if (logo) Object.assign(logo, { href: portail, title: titre });
+
+        // Page de connexion : le logo n'y est pas un lien.
+        const image = document.querySelector(".login-logo > img");
+        if (image) {
+            const lien = Object.assign(document.createElement("a"), { href: portail, title: titre });
+            image.replaceWith(lien);
+            lien.append(image);
+        }
+    });
+</script>
