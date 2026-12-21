@@ -14,6 +14,7 @@ services:
       PGRST_DB_URI: postgres://${DB_USER:-postgres}:${DB_PASSWORD:?Definir DB_PASSWORD dans .env}@${DB_HOST:-postgresql}:${DB_PORT:-5432}/${DB_NAME:-teraka}
       PGRST_DB_SCHEMAS: ${POSTGREST_DB_SCHEMA:-public}
       PGRST_DB_ANON_ROLE: ${POSTGREST_DB_ANON_ROLE:-web_anon}
+      PGRST_DB_PRE_REQUEST: public.enforce_api_identity
 
       # Server configuration
       PGRST_SERVER_HOST: ${POSTGREST_SERVER_HOST:-0.0.0.0}
@@ -41,6 +42,7 @@ services:
       # Environment type
       ENV: ${ENV:-production}
       DEBUG: ${DEBUG:-False}
+      BASELINE_UUID_SCHEMA: ${BASELINE_UUID_SCHEMA:-legacy}
       DJANGO_PORT: 8050
       POSTGREST_PORT: ${POSTGREST_PORT:-3050}
       POSTGRES_PORT: ${POSTGRES_PORT:-5433}
@@ -52,6 +54,10 @@ services:
       # Django security
       DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:?Definir DJANGO_SECRET_KEY dans .env}
       ALLOWED_HOSTS: ${ALLOWED_HOSTS:-localhost,127.0.0.1}
+      SECURE_SSL_REDIRECT: ${SECURE_SSL_REDIRECT:-False}
+      SESSION_COOKIE_SECURE: ${SESSION_COOKIE_SECURE:-False}
+      CSRF_COOKIE_SECURE: ${CSRF_COOKIE_SECURE:-False}
+      SECURE_HSTS_SECONDS: ${SECURE_HSTS_SECONDS:-0}
 
       # API endpoints
       POSTGREST_UPSTREAM: "http://postgrest:3000"
@@ -87,7 +93,7 @@ services:
       disable: true
     build:
       context: .
-      dockerfile: Dockerfile
+      dockerfile: Dockerfile.backup
     container_name: teraka_postgres_backup
     environment:
       ENV: ${ENV:-production}

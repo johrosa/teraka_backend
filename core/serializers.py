@@ -1,19 +1,21 @@
 from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
 
 
+def get_postgrest_role(user):
+    """Resolve the current SQL role; database errors must fail closed."""
+    from core.models_rbac import UserRole
+    try:
+        return UserRole.objects.select_related('role').get(user=user).role.code
+    except UserRole.DoesNotExist:
+        return 'ADMIN' if user.is_superuser else 'Expansion_L1'
+
+
 class PostgrestTokenSerializer(TokenObtainPairSerializer):
     @classmethod
     def get_token(cls, user):
         token = super().get_token(user)
 
-        # On récupère le rôle PostgreSQL associé à l'utilisateur
-        try:
-            from core.models_rbac import UserRole
-            user_role = UserRole.objects.select_related('role').get(user=user)
-            role = user_role.role.code
-        except UserRole.DoesNotExist:
-            # Use an application role rather than the database owner's login role.
-            role = 'ADMIN' if user.is_superuser else 'Expansion_L1'
+        role = get_postgrest_role(user)
         
         # On définit les "claims" pour PostgREST
         token['role'] = role

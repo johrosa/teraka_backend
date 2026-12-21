@@ -7,6 +7,7 @@
 # Feel free to rename the models, but don't rename db_table values or field names.
 from django.contrib.gis.db import models
 from django.contrib.auth.models import AbstractBaseUser, BaseUserManager, PermissionsMixin
+from django.conf import settings
 import uuid
 
 
@@ -333,7 +334,8 @@ class AnswerUtilisationArbreBosquetSuivi(models.Model):
 class ArbreBaseline(ReferenceLabel, models.Model):
     reference_fields = ('date_baseline', 'operateur_id', 'id')
 
-    uuid_arbre_baseline = models.UUIDField(unique=True)
+    uuid_arbre_baseline = models.UUIDField(unique=True, db_column=(
+        'uuid_arbre' if settings.BASELINE_UUID_SCHEMA == 'campaign' else 'uuid_arbre_baseline'))
     operateur_id = models.TextField()
     c_com = models.ForeignKey('Communes', models.DO_NOTHING, db_column='c_com', to_field='c_com')
     uuid_arbre_gps = models.OneToOneField('ArbreGps', models.DO_NOTHING, db_column='uuid_arbre_gps', to_field='uuid_arbre_gps', blank=True, null=True)
@@ -503,7 +505,8 @@ class BienFaitAgroforesteries(NamedReferenceLabel, models.Model):
 class BosquetBaseline(ReferenceLabel, models.Model):
     reference_fields = ('nom_proprietaire', 'date_baseline', 'id')
 
-    uuid_bosquet_baseline = models.UUIDField(unique=True)
+    uuid_bosquet_baseline = models.UUIDField(unique=True, db_column=(
+        'uuid_bosquet' if settings.BASELINE_UUID_SCHEMA == 'campaign' else 'uuid_bosquet_baseline'))
     uuid_bosquet_gps = models.OneToOneField('BosquetGps', models.DO_NOTHING, db_column='uuid_bosquet_gps', to_field='uuid_bosquet_gps', blank=True, null=True)
     uuid_operateur = models.UUIDField()
     uuid_verificateur = models.UUIDField()

@@ -457,7 +457,7 @@ def profile_view(request):
     return render(request, 'profile.html', context)
 
 
-@require_http_methods(["GET", "POST"])
+@require_http_methods(["POST"])
 def logout_view(request):
     """
     Déconnecte l'utilisateur depuis les pages publiques ou l'admin.
@@ -545,7 +545,8 @@ class LoginForPostgrestView(TokenObtainPairView):
 
         from core.models_rbac import VALIDATOR_ROLES
 
-        role = user.role or 'Expansion_L1'
+        from .serializers import get_postgrest_role
+        role = get_postgrest_role(user)
         refresh = RefreshToken()
         refresh['role'] = role
         refresh['role_teraka'] = user.role
@@ -561,7 +562,9 @@ class LoginForPostgrestView(TokenObtainPairView):
 from django.conf import settings
 from django.http import HttpResponse, JsonResponse
 from django.views import View
-from rest_framework_simplejwt.authentication import JWTStatelessUserAuthentication
+from rest_framework_simplejwt.authentication import JWTAuthentication
+from rest_framework_simplejwt.tokens import AccessToken
+from .serializers import get_postgrest_role
 from  django.utils.decorators import method_decorator
 from django.views.decorators.csrf import csrf_exempt
 import requests 
@@ -600,9 +603,11 @@ class PostgrestProxyView(View):
         jwt_auth_failed = False
         if has_bearer_token:
             try:
-                auth_header = JWTStatelessUserAuthentication().authenticate(request)
+                auth_header = JWTAuthentication().authenticate(request)
                 if auth_header:
-                    request.user, _ = auth_header
+                    request.user, token = auth_header
+                    if token.get('role') != get_postgrest_role(request.user):
+                        jwt_auth_failed = True
             except Exception:
                 jwt_auth_failed = True
 
@@ -618,6 +623,15 @@ class PostgrestProxyView(View):
         # Vérification manuelle de l'authentification car ProxyView n'est pas une APIView de DRF
         if not request.user.is_authenticated:
             return JsonResponse({"detail": "Authentification requise."}, status=401)
+
+        # Session reads must use this account's SQL role, never web_anon.
+        if not has_bearer_token:
+            try:
+                token = AccessToken.for_user(request.user)
+                token['role'] = get_postgrest_role(request.user)
+                request._postgrest_authorization = 'Bearer ' + str(token)
+            except Exception:
+                return JsonResponse({"detail": "Impossible de vérifier les droits."}, status=503)
 
         return self.forward_to_postgrest(request, kwargs.get('path', ''))
 
@@ -718,6 +732,8 @@ class PostgrestProxyView(View):
         for header_name, header_value in request.headers.items():
             if header_name.lower() in allowed_headers:
                 headers[header_name] = header_value
+        if getattr(request, '_postgrest_authorization', None):
+            headers['Authorization'] = request._postgrest_authorization
         return headers
 
     def build_django_response(self, content, status_code, upstream_headers):
@@ -844,14 +860,14 @@ def bosquet_statistics_view(request):
     try:
         from core.models import BosquetBaseline, BosquetSuivi
         
-        bosquets = BosquetBaseline.objects.all().values('uuid_bosquet_baseline', 'c_com')
+        bosquets = BosquetBaseline.objects.all().values('uuid_bosquet_baseline', 'uuid_bosquet_gps', 'c_com')
+        suivi_counts = dict(BosquetSuivi.objects.values('uuid_bosquet_gps').annotate(
+            total=Count('pk')).values_list('uuid_bosquet_gps', 'total'))
         
         stats_list = []
         for bosquet in bosquets:
             bosquet_id = bosquet['uuid_bosquet_baseline']
-            suivi_count = BosquetSuivi.objects.filter(
-                uuid_bosquet_baseline=bosquet_id
-            ).count()
+            suivi_count = suivi_counts.get(bosquet['uuid_bosquet_gps'], 0)
             
             stats_list.append({
                 'bosquet_id': str(bosquet_id),
@@ -1176,25 +1192,25 @@ def data_export_view(request):
         
         if 'bosquets' in tables:
             from core.models import BosquetBaseline
-            bosquets = list(BosquetBaseline.objects.values())
+            bosquets = list(BosquetBaseline.objects.values()[:100])
             export_data['tables']['bosquets'] = {
-                'count': len(bosquets),
+                'count': BosquetBaseline.objects.count(),
                 'data': bosquets[:100]  # Limiter à 100 pour la réponse API
             }
         
         if 'arbres' in tables:
             from core.models import ArbreBaseline
-            arbres = list(ArbreBaseline.objects.values())
+            arbres = list(ArbreBaseline.objects.values()[:100])
             export_data['tables']['arbres'] = {
-                'count': len(arbres),
+                'count': ArbreBaseline.objects.count(),
                 'data': arbres[:100]
             }
         
         if 'membres' in tables:
             from core.models import Membre
-            membres = list(Membre.objects.values())
+            membres = list(Membre.objects.values()[:100])
             export_data['tables']['membres'] = {
-                'count': len(membres),
+                'count': Membre.objects.count(),
                 'data': membres[:100]
             }
         

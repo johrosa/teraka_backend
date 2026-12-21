@@ -64,6 +64,27 @@ class SettingsConfigurationTests(unittest.TestCase):
             'https://teraka.example', 'http://localhost:8050',
         ])
 
+    def test_production_rejects_missing_or_template_secret(self):
+        from django.core.exceptions import ImproperlyConfigured
+        for secret in ['', 'short', 'your-super-secret-key-change-me-in-production']:
+            with self.subTest(secret_type='missing' if not secret else 'weak'):
+                with self.assertRaises(ImproperlyConfigured):
+                    load_settings({'ENV': 'production', 'DJANGO_SECRET_KEY': secret})
+
+    def test_unmanaged_baseline_column_variants_are_explicit(self):
+        self.assertEqual(load_settings()['BASELINE_UUID_SCHEMA'], 'legacy')
+        self.assertEqual(load_settings({'BASELINE_UUID_SCHEMA': 'campaign'})['BASELINE_UUID_SCHEMA'], 'campaign')
+        from django.core.exceptions import ImproperlyConfigured
+        with self.assertRaises(ImproperlyConfigured):
+            load_settings({'BASELINE_UUID_SCHEMA': 'unknown'})
+
+    def test_production_disables_debug_and_open_cors_even_if_requested(self):
+        settings = load_settings({'ENV': 'production', 'DEBUG': 'True',
+                                  'CORS_ALLOW_ALL_ORIGINS': 'True',
+                                  'DJANGO_SECRET_KEY': 'test-only-strong-secret-abcdefghijklmnopqrstuvwxyz-0123456789-ABCDEFGHIJKLMNOPQRSTUVWXYZ'})
+        self.assertFalse(settings['DEBUG'])
+        self.assertFalse(settings['CORS_ALLOW_ALL_ORIGINS'])
+
 
 if __name__ == '__main__':
     unittest.main()

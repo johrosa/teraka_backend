@@ -13,9 +13,9 @@ The backend provides:
 ## Architecture
 
 The production-like stack includes:
-- `postgres` (PostGIS) for spatial database storage
+- External PostgreSQL/PostGIS service for spatial data storage (not created by this Compose stack)
 - `postgrest` for automatically exposing database tables as REST endpoints
-- `backend` running Django application via Gunicorn (or Django `runserver` on Windows)
+- `backend` running Django via Gunicorn in production; the Windows launcher is a local development tool
 - `adminer` for optional database web administration
 
 ## Key files
@@ -27,6 +27,18 @@ The production-like stack includes:
 - `requirements.txt` — Python dependencies
 
 ## Documentation
+
+Documentation transversale de la plateforme (édition du 7 décembre 2026) :
+
+- [Livraison client Word/PDF et bordereau de réception](../mrv_teraka/docs/livraison/client/README.md)
+- [Dossier de livraison client](docs/DOSSIER_LIVRAISON_CLIENT_TERAKA.md)
+- [Cahier de recette et registre des réserves](docs/CAHIER_RECETTE_TERAKA.md)
+- [Rapport de développement](docs/RAPPORT_DEVELOPPEMENT_PLATEFORME.md)
+- [Manuel utilisateur — QGIS, Mergin Maps et interface web](../mrv_teraka/docs/MANUEL_UTILISATEUR_PLATEFORME.md)
+- [Guide des migrations, sauvegardes et changements de base](docs/GUIDE_MIGRATIONS_BASE_DONNEES.md)
+- [Index documentaire](docs/README.md)
+
+Références historiques (certains fichiers peuvent ne pas être présents dans cette copie) :
 
 - [Environment variables](ENVIRONMENT_VARIABLES.md) — configuration values for Django, PostgreSQL, PostgREST, CORS, and local tooling.
 - [RBAC guide](RBAC_GUIDE.md) — current admin workflow for role-based access control.

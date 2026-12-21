@@ -2,6 +2,7 @@ from uuid import uuid4
 
 from django.contrib import admin
 from django.contrib.auth.hashers import check_password, make_password
+from django.contrib.auth.forms import BaseUserCreationForm, UserChangeForm, ReadOnlyPasswordHashField
 from django.test import SimpleTestCase, override_settings
 
 from core.forms import UsersAdminForm
@@ -26,7 +27,10 @@ class UserAdminPasswordTests(SimpleTestCase):
         self.user._state.adding = False
 
     def test_admin_uses_password_form(self):
-        self.assertIs(admin.site._registry[Users].form, UsersAdminForm)
+        registered = admin.site._registry[Users]
+        self.assertTrue(issubclass(registered.form, UserChangeForm))
+        self.assertTrue(issubclass(registered.add_form, BaseUserCreationForm))
+        self.assertIsInstance(registered.form.base_fields['password'], ReadOnlyPasswordHashField)
 
     def test_empty_new_password_preserves_existing_hash(self):
         original = self.user.password

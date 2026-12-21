@@ -1,0 +1,8 @@
+FROM postgres:18
+
+RUN apt-get update && apt-get install -y --no-install-recommends python3 ca-certificates \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /opt/teraka
+COPY scripts/backup_scheduler.sh scripts/backup_notification.py ./scripts/
+CMD ["sh", "scripts/backup_scheduler.sh"]

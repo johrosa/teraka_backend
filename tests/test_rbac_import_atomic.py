@@ -6,6 +6,7 @@ from pathlib import Path
 from types import SimpleNamespace
 import unittest
 from unittest.mock import MagicMock
+import pandas as pd
 
 
 class RbacAtomicImportTests(unittest.TestCase):
@@ -36,16 +37,20 @@ class RbacAtomicImportTests(unittest.TestCase):
 
         def execute(sql, params=None):
             events.append(sql)
+            cursor.fetchone.return_value = ('test_table',) if 'SELECT c.relname' in sql else (1,)
             if fail and sql.startswith('GRANT INSERT'):
                 raise RuntimeError('simulated permission failure')
 
         cursor.execute.side_effect = execute
         connection = MagicMock()
+        connection.settings_dict = {'USER': 'authenticator'}
+        connection.ops.quote_name = lambda value: '"' + value.replace('"', '""') + '"'
         connection.cursor.return_value.__enter__.return_value = cursor
         namespace = dict(connection=connection, transaction=SimpleNamespace(atomic=atomic),
+                         os=SimpleNamespace(environ={}),
                          roles=['Writer'], matrix_roles=['Writer'], USER_ROLE_PERMISSION_ALIASES={},
                          ADMIN_ALL_ACCESS_ROLES=set(),
-                         df=SimpleNamespace(iterrows=lambda: [(0, {'Table': 'test_table', 'Writer': 'C'})]))
+                         df=pd.DataFrame([{'Table': 'test_table', 'Writer': 'C'}]))
         try:
             exec(compile(ast.Module(body=[block], type_ignores=[]), str(source), 'exec'), namespace)
         except RuntimeError:
@@ -58,7 +63,8 @@ class RbacAtomicImportTests(unittest.TestCase):
     def test_success_commits_after_all_permission_changes(self):
         events = self.execute_import_block()
         self.assertEqual(events[0], 'begin')
-        self.assertEqual(events[1], 'SELECT pg_advisory_xact_lock(72442, 1)')
+        lock = events.index('SELECT pg_advisory_xact_lock(72442, 1)')
+        self.assertLess(lock, next(i for i, event in enumerate(events) if event.startswith('REVOKE')))
         self.assertEqual(events[-1], 'commit')
 
     def test_error_after_revoke_rolls_back_instead_of_leaving_partial_permissions(self):

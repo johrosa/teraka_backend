@@ -1,5 +1,6 @@
 #!/bin/sh
 set -eu
+umask 077
 
 BACKUP_DIR="${BACKUP_DIR:-/backups}"
 STATE_DIR="${BACKUP_STATE_DIR:-$BACKUP_DIR/.state}"
@@ -14,9 +15,21 @@ mkdir -p "$BACKUP_DIR" "$STATE_DIR"
 run_backup() {
   timestamp="$(date +%Y-%m-%d_%H-%M-%S)"
   file="$BACKUP_DIR/${BACKUP_PREFIX}_${timestamp}.dump"
+  partial="$file.partial"
 
   echo "Creating PostgreSQL backup: $file"
-  pg_dump -Fc -f "$file"
+  # A failed dump must never look like a finished backup or create a success marker.
+  if ! pg_dump -Fc -f "$partial"; then
+    rm -f "$partial"
+    echo "Backup failed; no completed dump published." >&2
+    return 1
+  fi
+  if [ ! -s "$partial" ] || ! pg_restore --list "$partial" >/dev/null; then
+    rm -f "$partial"
+    echo "Backup archive verification failed." >&2
+    return 1
+  fi
+  mv "$partial" "$file" || return 1
 
   find "$BACKUP_DIR" -maxdepth 1 -name "${BACKUP_PREFIX}_*.dump" -mtime +"$BACKUP_RETENTION_DAYS" -delete
   echo "Backup complete: $file"
@@ -31,41 +44,16 @@ send_monthly_notification() {
   fi
 
   export LATEST_BACKUP="$latest_backup"
-  python manage.py shell -c "
-import os
-from django.conf import settings
-from django.core.mail import send_mail
-
-recipient = os.environ['BACKUP_NOTIFY_EMAIL']
-latest_backup = os.environ.get('LATEST_BACKUP') or 'No backup file found yet'
-backup_dir = os.environ.get('BACKUP_DIR', '/backups')
-
-subject = os.environ.get('BACKUP_EMAIL_SUBJECT', 'Teraka database backup reminder')
-message = f'''Hello,
-
-This is the monthly Teraka backup reminder.
-
-Latest local backup:
-{latest_backup}
-
-Please copy the latest backup from {backup_dir} to separate storage, for example an external disk, another server, or secure cloud storage.
-
-Do not keep the only backup on the same server as the database.
-'''
-
-send_mail(
-    subject,
-    message,
-    getattr(settings, 'DEFAULT_FROM_EMAIL', None),
-    [recipient],
-    fail_silently=False,
-)
-print(f'Monthly backup reminder sent to {recipient}')
-"
+  python3 scripts/backup_notification.py
 }
 
 echo "Backup scheduler started."
 echo "Weekly backup weekday: $BACKUP_WEEKDAY; monthly reminder day: $MONTHLY_REMINDER_DAY"
+
+if [ "${1:-}" = "--once" ]; then
+  run_backup
+  exit $?
+fi
 
 while true; do
   today="$(date +%Y-%m-%d)"
@@ -80,7 +68,7 @@ while true; do
     run_backup && touch "$weekly_marker"
   fi
 
-  if [ "$day_of_month" = "$MONTHLY_REMINDER_DAY" ] && [ ! -f "$monthly_marker" ]; then
+  if [ "$day_of_month" -eq "$MONTHLY_REMINDER_DAY" ] && [ ! -f "$monthly_marker" ]; then
     send_monthly_notification && touch "$monthly_marker"
   fi
 

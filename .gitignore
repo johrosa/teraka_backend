@@ -21,3 +21,5 @@ qgis_help.txt
 .venv/
 api/postgrest
 rbac-fixes.patch
+.production-backup-*/
+.deployment-*/

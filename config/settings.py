@@ -30,6 +30,14 @@ SECRET_KEY = os.environ.get(
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = os.environ.get('DEBUG', 'True').lower() in ('1', 'true', 'yes')
 
+ENV = os.environ.get('ENV', 'development').lower()
+if ENV == 'production':
+    DEBUG = False
+    if (not os.environ.get('DJANGO_SECRET_KEY') or SECRET_KEY.startswith(('django-insecure-', 'your-', 'change-me'))
+            or len(SECRET_KEY) < 50 or len(set(SECRET_KEY)) < 5):
+        from django.core.exceptions import ImproperlyConfigured
+        raise ImproperlyConfigured('Production requires a strong DJANGO_SECRET_KEY of at least 50 characters.')
+
 ALLOWED_HOSTS = [
     host.strip() for host in os.environ.get(
         'ALLOWED_HOSTS',
@@ -88,8 +96,7 @@ JAZZMIN_SETTINGS = {
     "custom_js": None,
     "show_ui_builder": False,
     "changeform_format": "horizontal_tabs",
-    "changeform_format_overrides": {"auth.user": "collapsible_list", "auth.group": "vertical_tabs"},
-    "default_theme_mode": "auto",
+    "changeform_format_overrides": {"auth.group": "vertical_tabs"},
 }
 
 JAZZMIN_UI_TWEAKS = {
@@ -104,7 +111,6 @@ JAZZMIN_UI_TWEAKS = {
     "navbar_fixed": False,
     "layout_boxed": False,
     "footer_fixed": False,
-    "sidebar_fixed": False,
     "sidebar": "sidebar-dark-primary",
     "sidebar_nav_small_text": False,
     "sidebar_disable_expand": False,
@@ -239,7 +245,10 @@ AUTH_PASSWORD_VALIDATORS = [
     },
 ]
 
-CORS_ALLOW_ALL_ORIGINS = True # À restreindre en production
+CORS_ALLOW_ALL_ORIGINS = (
+    ENV != 'production'
+    and os.environ.get('CORS_ALLOW_ALL_ORIGINS', 'True').lower() in ('1', 'true', 'yes')
+)
 CORS_ALLOWED_ORIGINS = [
     f"http://localhost:{DJANGO_PORT}",
     f"http://0.0.0.0:{DJANGO_PORT}",
@@ -261,6 +270,12 @@ if 'CORS_ALLOWED_ORIGINS' in os.environ:
         if origin.strip()
     ]
 CORS_ALLOW_CREDENTIALS = True
+
+# HTTP deployments must opt into HTTPS settings only after TLS is available.
+SECURE_SSL_REDIRECT = os.environ.get('SECURE_SSL_REDIRECT', 'False').lower() in ('1', 'true', 'yes')
+SESSION_COOKIE_SECURE = os.environ.get('SESSION_COOKIE_SECURE', 'False').lower() in ('1', 'true', 'yes')
+CSRF_COOKIE_SECURE = os.environ.get('CSRF_COOKIE_SECURE', 'False').lower() in ('1', 'true', 'yes')
+SECURE_HSTS_SECONDS = int(os.environ.get('SECURE_HSTS_SECONDS', '0'))
 
 LOGIN_URL = 'login'
 LOGIN_REDIRECT_URL = 'home'
@@ -334,6 +349,13 @@ PORT_CONFIG = {
 }
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
+
+# Existing databases use either the original or the campaign-era UUID names.
+# This maps unmanaged models without renaming or altering stored business data.
+BASELINE_UUID_SCHEMA = os.environ.get('BASELINE_UUID_SCHEMA', 'legacy')
+if BASELINE_UUID_SCHEMA not in {'legacy', 'campaign'}:
+    from django.core.exceptions import ImproperlyConfigured
+    raise ImproperlyConfigured('BASELINE_UUID_SCHEMA must be legacy or campaign.')
 
 # Email configuration, used by backup reminders and other Django mail features.
 EMAIL_BACKEND = os.environ.get('EMAIL_BACKEND', 'django.core.mail.backends.smtp.EmailBackend')

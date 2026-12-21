@@ -47,6 +47,8 @@ from core.admin import RBACImportView, RBACStatusView
 
 def postgrest_info(request):
     """Retourne des informations utiles pour le debug sur PostgREST upstream/port"""
+    if not request.user.is_authenticated or not request.user.is_staff:
+        return JsonResponse({'detail': 'Accès réservé à l’administration.'}, status=403)
     return JsonResponse({
         'postgrest_upstream': getattr(settings, 'POSTGREST_UPSTREAM', f"http://127.0.0.1:{getattr(settings, 'POSTGREST_PORT', 3000)}"),
         'postgrest_port': getattr(settings, 'POSTGREST_PORT', 3000),
@@ -55,6 +57,9 @@ def postgrest_info(request):
 
 def test_api_page(request):
     """Serve the test_api.html page"""
+    if not settings.DEBUG or not request.user.is_authenticated or not request.user.is_staff:
+        from django.http import Http404
+        raise Http404
     test_file = os.path.join(os.path.dirname(__file__), '..', 'tests', 'test_api.html')
     if os.path.exists(test_file):
         with open(test_file, 'r', encoding='utf-8') as f:

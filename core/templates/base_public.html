@@ -22,7 +22,10 @@
                 {% if user.is_authenticated %}
                     <a href="{% url 'home' %}" {% if request.resolver_match.url_name == 'home' or request.resolver_match.url_name == 'profile' %}aria-current="page"{% endif %}>Mon espace</a>
                     {% if user.is_staff or user.is_superuser %}<a href="{% url 'admin:index' %}">Administration</a>{% endif %}
-                    <a href="{% url 'logout' %}" class="nav-secondary">Déconnexion</a>
+                    <form action="{% url 'logout' %}" method="post" style="display:inline">
+                        {% csrf_token %}
+                        <button type="submit" class="nav-secondary">Déconnexion</button>
+                    </form>
                 {% else %}
                     <a href="https://www.teraka.org/" target="_blank" rel="noopener noreferrer" class="nav-secondary">Le programme</a>
                     <a href="{% url 'login' %}" class="button primary">Se connecter</a>

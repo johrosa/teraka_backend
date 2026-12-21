@@ -39,3 +39,7 @@ core/staticfiles/
 api/postgrest
 api/postgrest.exe
 api/postgrest.generated.*.conf
+.production-backup-*/
+.deployment-*/
+*.dump
+*.dump.partial
