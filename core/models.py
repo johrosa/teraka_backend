@@ -350,6 +350,17 @@ class ArbreBaseline(ReferenceLabel, models.Model):
         db_table = 'arbre_baseline'
 
 
+# Motifs d'inéligibilité des arbres et des bosquets (module Voucher, cahier V15 § 3.5).
+# Colonne créée par la migration Prisma 20261214000000_voucher_module d'api-teraka.
+MOTIF_INELIGIBLE_CHOICES = [
+    ('ZONE_GRISE', 'Zone grise'),
+    ('ZONE_DEFORESTEE', 'Zone déforestée'),
+    ('ZONE_HUMIDE', 'Zone humide'),
+    ('ZONE_FORESTIERE', 'Zone forestière'),
+    ('NON_ARBRE', 'Non-arbre'),
+]
+
+
 class ArbreGps(ReferenceLabel, models.Model):
     reference_fields = ('numero_arbre', 'statut_arbre', 'id')
 
@@ -360,6 +371,8 @@ class ArbreGps(ReferenceLabel, models.Model):
     geom = models.PointField(srid=32738)
     numero_arbre = models.IntegerField()
     statut_arbre = models.TextField()
+    # Module Voucher : ZONE_GRISE, ZONE_DEFORESTEE, ZONE_HUMIDE, ZONE_FORESTIERE, NON_ARBRE
+    motif_ineligible = models.TextField(blank=True, null=True, choices=MOTIF_INELIGIBLE_CHOICES)
 
     class Meta:
         managed = False
@@ -623,6 +636,8 @@ class BosquetGps(ReferenceLabel, models.Model):
     num_bosquet = models.TextField()
     code_bosquet = models.TextField()
     statut_bosquet = models.TextField()
+    # Module Voucher : ZONE_GRISE, ZONE_DEFORESTEE, ZONE_HUMIDE, ZONE_FORESTIERE
+    motif_ineligible = models.TextField(blank=True, null=True, choices=MOTIF_INELIGIBLE_CHOICES)
     date_statut = models.DateTimeField()
     area_ha = models.FloatField(blank=True, null=True)
     date_creation = models.DateTimeField()
